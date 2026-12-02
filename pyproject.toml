@@ -12,4 +12,5 @@ Repository = "https://github.com/krisxia0506/comfyui-qiniu-maas"
 DisplayName = "Qiniu Cloud MaaS"
 
 [tool.pytest.ini_options]
+addopts = "--confcutdir=tests"
 testpaths = ["tests"]
