@@ -70,7 +70,7 @@ class _TextNode:
 
 
 class QiniuChat(_TextNode):
-    DEFAULT_MODEL = "openai/gpt-5.5"
+    DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash"
 
     @classmethod
     def protocol_inputs(cls):
@@ -108,7 +108,7 @@ class QiniuMessages(_TextNode):
 
 
 class QiniuResponses(_TextNode):
-    DEFAULT_MODEL = "openai/gpt-5.5"
+    DEFAULT_MODEL = "openai/gpt-5.4-nano"
 
     @classmethod
     def protocol_inputs(cls):
@@ -127,13 +127,22 @@ class QiniuResponses(_TextNode):
 
 
 class QiniuGeminiGenerateContent(_TextNode):
-    DEFAULT_MODEL = "gemini-3.1-pro-preview"
+    DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
     @classmethod
     def protocol_inputs(cls):
         return {"api_version": (list(VERSIONS),)}
 
-    def generate(self, model, prompt, api_version=VERSIONS[0], system_prompt="", stream=False, request_json="{}", image=None):
+    @classmethod
+    def INPUT_TYPES(cls):
+        inputs = super().INPUT_TYPES()
+        inputs["optional"]["file_id"] = ("STRING", {
+            "forceInput": True, "default": "", "tooltip": "Connect a ready file ID from Qiniu Gemini File Status",
+        })
+        return inputs
+
+    def generate(self, model, prompt, api_version=VERSIONS[0], system_prompt="", stream=False,
+                 request_json="{}", image=None, file_id=""):
         model_id = model.strip().removeprefix("models/")
         if any(segment in ("", ".", "..") for segment in model_id.split("/")) or any(c in model_id for c in "?#%\\"):
             raise ValueError("Enter a MaaS Gemini model ID")
@@ -142,7 +151,12 @@ class QiniuGeminiGenerateContent(_TextNode):
         path = f"/bypass/vertex/{version}/models/{quote(model_id, safe='/:')}:{action}"
         body = parse_object(request_json, "request_json")
         if "contents" not in body:
-            body["contents"] = [{"role": "user", "parts": prompt_content("vertex", prompt, image)}]
+            parts = prompt_content("vertex", prompt, image)
+            if file_id.strip():
+                if not prompt and image is None:
+                    parts = []
+                parts.append({"fileData": {"fileUri": file_id.strip()}})
+            body["contents"] = [{"role": "user", "parts": parts}]
         if system_prompt:
             body.setdefault("systemInstruction", {"parts": [{"text": system_prompt}]})
         return _post("vertex", path, body, stream, params={"alt": "sse"} if stream else None)

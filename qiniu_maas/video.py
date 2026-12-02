@@ -3,9 +3,8 @@
 import ipaddress
 import json
 import logging
-import re
 import time
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from urllib3.util import Timeout
 
@@ -165,10 +164,11 @@ def minimax_request(model, mode, prompt, options, *, duration=0, resolution="", 
     return f"/queue/{model}/{mode}", _apply_options(body, options)
 
 
-def _id(value):
-    if not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,511}", value):
+def _id_segment(value):
+    if (not isinstance(value, str) or not value.strip() or value in (".", "..")
+            or any(ch in "/\\" or ord(ch) < 32 or ord(ch) == 127 for ch in value)):
         raise ValueError("Expected a video task ID as a single path component.")
-    return value
+    return quote(value, safe="")
 
 
 def submit_video(client, operation, body, *, fal_webhook="", origin=False, source_task_id=""):
@@ -180,7 +180,7 @@ def submit_video(client, operation, body, *, fal_webhook="", origin=False, sourc
     if fal_webhook and not route.webhook:
         raise ValueError("This route does not accept the fal_webhook query parameter.")
     if operation == REMIX:
-        operation = operation.replace("{id}", _id(source_task_id))
+        operation = operation.replace("{id}", _id_segment(source_task_id))
     elif source_task_id:
         raise ValueError("source_task_id is only used for a video remix.")
     headers = {"X-Qiniu-Video-API-Format": "origin"} if origin else {}
@@ -198,18 +198,18 @@ def submit_video(client, operation, body, *, fal_webhook="", origin=False, sourc
     if not task_id:
         raise RuntimeError("The video submission returned no task ID. Check the MaaS task history "
                            "before submitting the request again.")
-    _id(task_id)
+    _id_segment(task_id)
     _LOG.info("Qiniu video submitted. task_id=%s, task_family=%s", task_id, route.family)
     return task_id, route.family, result
 
 
-def _status_path(task_id, family):
+def _task_path(task_id, family):
     if family not in VIDEO_FAMILIES:
         raise ValueError("Unknown video task family. Use the task_family returned by Qiniu Video Submit.")
-    task_id = _id(task_id)
+    segment = _id_segment(task_id)
     if family.startswith("/queue/"):
-        return f"{family}/requests/{task_id}/status"
-    return f"{family}/{task_id}"
+        return f"{family}/requests/{segment}"
+    return f"{family}/{segment}"
 
 
 def _get_json(client, path, deadline=None):
@@ -224,7 +224,10 @@ def _get_json(client, path, deadline=None):
 
 
 def video_status(client, task_id, family, deadline=None):
-    response = _get_json(client, _status_path(task_id, family), deadline)
+    path = _task_path(task_id, family)
+    if family.startswith("/queue/"):
+        path += "/status"
+    response = _get_json(client, path, deadline)
     if family == WAN_TASKS or family.startswith("/compat/vendors/mtree/"):
         status = response.get("output", {}).get("task_status")
     else:
@@ -235,24 +238,27 @@ def video_status(client, task_id, family, deadline=None):
 
 
 def _video_result(client, task_id, family, status, result_index, deadline):
-    if result_index != 0 and family != OPENAI_VIDEO:
-        raise ValueError("This endpoint returns a single video. Use result_index 0.")
+    result = status
     if family.startswith("/queue/"):
-        result = status.get("result")
-        if not result or not result.get("video"):
-            result = _get_json(client, f"{family}/requests/{task_id}", deadline)
-        url = result.get("video", {}).get("url")
+        result = status.get("result") or {}
+        if not (result.get("video") or {}).get("url"):
+            result = _get_json(client, _task_path(task_id, family), deadline)
+        urls = (result.get("video") or {}).get("url")
+    elif family == OPENAI_VIDEO:
+        videos = result.get("task_result", {}).get("videos", [])
+        urls = [video.get("url") for video in videos]
+    elif family in (SEEDANCE, MAGI):
+        urls = result.get("content", {}).get("video_url")
     else:
-        result = status
-        if family == OPENAI_VIDEO:
-            videos = result.get("task_result", {}).get("videos", [])
-            if not 0 <= result_index < len(videos):
-                raise ValueError(f"The completed task has {len(videos)} video(s); result_index={result_index}.")
-            url = videos[result_index].get("url")
-        elif family in (SEEDANCE, MAGI):
-            url = result.get("content", {}).get("video_url")
-        else:
-            url = result.get("output", {}).get("video_url")
+        # DashScope returns one URL. Berry returns an ordered array in the same field.
+        urls = result.get("output", {}).get("video_url")
+    if isinstance(urls, str):
+        urls = [urls]
+    if not isinstance(urls, list) or not urls:
+        raise RuntimeError("The completed task did not include a video URL.")
+    if not 0 <= result_index < len(urls):
+        raise ValueError(f"The completed task has {len(urls)} video(s); result_index={result_index}.")
+    url = urls[result_index]
     if not isinstance(url, str) or not url:
         raise RuntimeError("The completed task did not include a video URL.")
     return url, result
@@ -278,7 +284,7 @@ def wait_video(client, task_id, family, *, interval=5, timeout=1800, check_inter
     if interval < 1 or timeout < 1:
         raise ValueError("The polling interval and timeout must be positive.")
     # Validate the path before using values from the workflow in a diagnostic.
-    _status_path(task_id, family)
+    _task_path(task_id, family)
     hint = resume_hint(task_id, family)
     deadline = time.monotonic() + timeout
     try:

@@ -82,4 +82,4 @@
 - **查看状态**。将同一组任务编号和家族输入 **Qiniu Video Task Status**，执行后返回当前状态和原始状态 JSON。
 - **恢复生成结果**。生成节点提交后会在 ComfyUI 服务日志中记录 `task_id` 和 `task_family`。如等待超时、应用重启或手动中断，将这两个值复制到独立的 **Qiniu Video Result** 并运行。恢复节点只查询已有任务，已经完成的任务可以直接取回视频。
 - **等待时限**。`poll_interval` 默认 5 秒，`timeout` 默认 1800 秒。中断本地轮询后，云端任务可能继续生成。重复运行生成或提交节点可能创建新任务。
-- **多成片结果**。OpenAI 风格视频使用带鉴权的 `GET /v1/videos/{id}` 获取 `task_result.videos`，再从返回的签名地址下载成片。响应包含多个成片时，可用 Result 的 `result_index` 选择，编号从 0 开始。
+- **多成片结果**。Berry 的任务查询返回 `output.video_url` 地址数组。OpenAI 风格视频使用带鉴权的 `GET /v1/videos/{id}` 获取 `task_result.videos`。在 **Qiniu Video Result** 中设置 `result_index` 可以按原顺序选择第几段成片，编号从 0 开始。节点从所选地址下载视频并保留完整原始响应。[Berry 视频 API](https://docs.modelink.ai/api/video-berry)

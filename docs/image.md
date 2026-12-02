@@ -52,4 +52,4 @@ Seedream 使用火山协议。`image` 接受单图或多图 batch，也可以在
 | Gemini 3 Pro、3.1 Flash Image Preview | 文生图、编辑 |
 | Nano Banana 2 Lite、2.1 | 文生图、编辑 |
 
-例如选择 `/queue/openai/gpt-image-2/edit`，输入提示词，并在 `options_json` 中填写 `{"image_urls":["https://example.com/source.png"],"quality":"low"}`。结果节点默认每 3 秒查看一次状态，最多等待 600 秒。已有任务可用原 `task_id` 和 `result_route` 继续获取。Kling V4 使用各操作自己的查询根路径，GPT Image 2.5 / 2.6 的各档位共享同版本的查询根路径。提交节点会返回相应的路径。[Kling V4](https://docs.modelink.ai/api/image-fal-kling-image-40) · [GPT Image 2.6 FAL](https://docs.modelink.ai/api/image-fal-gpt-image-26-flare) · [Nano Banana 2.1 FAL](https://docs.modelink.ai/api/image-fal-nano-banana-21)
+例如选择 `/queue/openai/gpt-image-2/edit`，输入提示词，并在 `options_json` 中填写 `{"image_urls":["https://example.com/source.png"],"quality":"low"}`。结果节点默认每 3 秒查看一次状态，最多等待 600 秒获取终态和结果响应，随后下载图片。已有任务可用原 `task_id` 和 `result_route` 继续获取。Kling V4 使用各操作自己的查询根路径，GPT Image 2.5 / 2.6 的各档位共享同版本的查询根路径。提交节点会返回相应的路径。[Kling V4](https://docs.modelink.ai/api/image-fal-kling-image-40) · [GPT Image 2.6 FAL](https://docs.modelink.ai/api/image-fal-gpt-image-26-flare) · [Nano Banana 2.1 FAL](https://docs.modelink.ai/api/image-fal-nano-banana-21)

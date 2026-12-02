@@ -4,6 +4,9 @@ import re
 import time
 from urllib.parse import quote
 
+from urllib3.util import Timeout
+
+from .client import QiniuAPIError
 from .image_response import check_error, image_outputs, response_request_id
 
 
@@ -50,11 +53,20 @@ def get_task_result(client, task_id, result_route, timeout_seconds, poll_interva
     # ComfyUI can interrupt polling; the already-submitted remote task is still resumable.
     from comfy.model_management import throw_exception_if_processing_interrupted
 
+    def fetch(route):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError(f"Image task {task_id} reached its polling deadline. Resume using result_route {result_route}.")
+        bound = Timeout(total=remaining, connect=min(15, remaining), read=min(60, remaining))
+        try:
+            with client.request("GET", route, timeout=bound) as response:
+                return response.json(), response_request_id(response)
+        except QiniuAPIError as exc:
+            raise RuntimeError(f"{exc}. Resume image task {task_id} using result_route {result_route}.") from exc
+
     while True:
         throw_exception_if_processing_interrupted()
-        with client.request("GET", status_path) as response:
-            status = response.json()
-            request_id = response_request_id(response)
+        status, request_id = fetch(status_path)
         state = status.get("status")
         if state in ("COMPLETED", "succeed"):
             check_error(status)
@@ -63,21 +75,23 @@ def get_task_result(client, task_id, result_route, timeout_seconds, poll_interva
             else:
                 result = status.get("result")
                 if result is None:
-                    with client.request("GET", path) as response:
-                        result = response.json()
-                        request_id = response_request_id(response) or request_id
+                    result, result_request_id = fetch(path)
+                    request_id = result_request_id or request_id
                 check_error(result)
             metadata = {"task_id": task_id, "status": status}
             if not legacy and status.get("result") is None:
                 metadata["result"] = result
             if submission is not None:
                 metadata["submission"] = submission
-            return image_outputs(client, result, metadata, request_id)
+            try:
+                return image_outputs(client, result, metadata, request_id)
+            except (QiniuAPIError, OSError, ValueError) as exc:
+                raise RuntimeError(f"{exc}. Resume image task {task_id} using result_route {result_route}.") from exc
         if state not in ("IN_QUEUE", "IN_PROGRESS", "submitted", "processing", "syncing"):
             check_error(status)
             message = status.get("status_message") or state or "missing status"
             raise RuntimeError(f"Qiniu image task {task_id} failed: {message}")
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            raise TimeoutError(f"Image task {task_id} is still running. Resume using result_route {result_route}.")
-        time.sleep(min(poll_interval_seconds, remaining))
+        wake = min(time.monotonic() + poll_interval_seconds, deadline)
+        while (remaining := wake - time.monotonic()) > 0:
+            throw_exception_if_processing_interrupted()
+            time.sleep(min(0.5, remaining))

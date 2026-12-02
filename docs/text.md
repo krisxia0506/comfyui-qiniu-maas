@@ -2,6 +2,8 @@
 
 在 ComfyUI 的 `Qiniu Cloud/Text` 分类添加节点，在 `model` 中填写七牛 MaaS 模型 ID，输入提示词后将 `text` 连接到文本显示或下游节点。要让模型读图，把 **Load Image** 的 `IMAGE` 输出连接到可选的 `image` 端口。整批图片会按原顺序进入同一轮对话。模型支持的输入类型和协议可在模型广场查询。[七牛 MaaS 模型广场](https://modelink.ai/models)
 
+打开 `qiniu-text-chat.json` 示例可用 `deepseek/deepseek-v4.1-flash` 运行第一轮 Bypass Chat。OpenAI Responses 节点默认使用 `openai/gpt-5.4-nano`，Gemini Generate Content 节点默认使用 `gemini-3.5-flash-lite`。
+
 | 工作流节点 ID | 适用工作流 | 调用入口 |
 | --- | --- | --- |
 | `QiniuChat` | 以 OpenAI Chat Completions 格式调用对话模型 | 默认 `POST /bypass/openai/v1/chat/completions`。需要 OpenAI Chat 原生渠道时选择 `/bypass/openai/v1beta/chat/completions` |
@@ -70,6 +72,8 @@
 ### Gemini Generate Content
 
 在 `prompt` 中描述要提取的信息，将图片连到 `image`，并用 `generationConfig` 声明返回格式。
+
+要分析已导入的文档或视频，可将 **Qiniu Gemini File Status** 返回的 `file_id` 接到本节点的同名端口。七牛会解析就绪的 `qfile-` 标识。它可以与提示词和图片批次一起发送。手写 `request_json.contents` 时，在相应位置填入 `{"fileData":{"fileUri":"qfile-…"}}`。
 
 ```json
 {

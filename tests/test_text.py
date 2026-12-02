@@ -262,6 +262,25 @@ def test_explicit_messages_take_precedence_over_image_and_prompt(send):
     assert send.call_args.kwargs["json"]["messages"] == native_messages
 
 
+def test_vertex_qfile_appends_to_user_parts_and_native_contents_still_win(send):
+    import torch
+
+    send.return_value = response({})
+    node = nodes.QiniuGeminiGenerateContent()
+    node.generate("gemini", "describe", image=torch.zeros(1, 2, 2, 3), file_id="qfile-example")
+    parts = send.call_args.kwargs["json"]["contents"][0]["parts"]
+    assert [next(iter(part)) for part in parts] == ["text", "inlineData", "fileData"]
+    assert parts[-1] == {"fileData": {"fileUri": "qfile-example"}}
+    send.return_value = response({})
+    node.generate("gemini", "", file_id="qfile-example")
+    assert send.call_args.kwargs["json"]["contents"][0]["parts"] == [parts[-1]]
+    send.return_value = response({})
+    native = [{"role": "user", "parts": [{"text": "native"}]}]
+    node.generate("gemini", "", file_id="qfile-ignored", request_json=json.dumps({"contents": native}))
+    assert send.call_args.kwargs["json"]["contents"] == native
+    assert node.INPUT_TYPES()["optional"]["file_id"][1]["forceInput"]
+
+
 @pytest.mark.parametrize("kind,record,error", [
     ("chat", {"choices": [{"delta": {"content": "partial"}}]}, "ended before completion"),
     ("messages", {"type": "error", "error": {"type": "overloaded_error", "message": "busy"}}, "overloaded_error"),

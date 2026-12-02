@@ -177,12 +177,40 @@ def test_raw_submit_transmits_full_body_and_headers():
     client.request.assert_called_once()
 
 
+def test_opaque_task_id_survives_submit_recovery_and_remix():
+    task = "qvideo-studio+dev@example.org-?a#%2F"
+    segment = "qvideo-studio%2Bdev%40example.org-%3Fa%23%252F"
+    client = replies({"request_id": task}, {"status": "COMPLETED"},
+                     {"video": {"url": "https://example.com/result.mp4"}})
+    returned, family, _ = api.submit_video(client, "/queue/minimax/h3/text-to-video", {"prompt": "test"})
+    assert returned == task
+    url, meta = api.wait_video(client, returned, family)
+    assert url == "https://example.com/result.mp4" and meta["task_id"] == task
+    assert [call.args for call in client.request.call_args_list[1:]] == [
+        ("GET", f"{family}/requests/{segment}/status"), ("GET", f"{family}/requests/{segment}")]
+    client = replies({"id": "qvideo-remix"}, {"status": "queued"})
+    api.submit_video(client, REMIX, {"prompt": "remix"}, source_task_id=task)
+    api.video_status(client, task, OPENAI_VIDEO)
+    assert [call.args for call in client.request.call_args_list] == [
+        ("POST", f"/v1/videos/{segment}/remix"), ("GET", f"/v1/videos/{segment}")]
+
+
+@pytest.mark.parametrize("task", [None, "", " ", ".", "..", "../x", "a/b", "a\\b", "id\r", "\nid", "a\x00b"])
+def test_task_id_rejects_non_segments_before_request(task):
+    client = Mock()
+    with pytest.raises(ValueError, match="single path component"):
+        api.video_status(client, task, SEEDANCE)
+    with pytest.raises(ValueError, match="single path component"):
+        api.submit_video(client, REMIX, {"prompt": "remix"}, source_task_id=task)
+    client.request.assert_not_called()
+
+
 @pytest.mark.parametrize("operation,submit_body,status,expected_family", [
     (MAGI, {"id": "qvideo-x"}, {"status": "succeeded", "content": {"video_url": "https://cdn.example/a.mp4"}}, MAGI),
     (DASHSCOPE, {"output": {"task_id": "qvideo-x"}}, {"output": {"task_status": "SUCCEEDED",
                                                                   "video_url": "https://cdn.example/a.mp4"}}, WAN_TASKS),
     ("/compat/vendors/mtree/Berry1.0/v1/generation", {"output": {"task_id": "qvideo-x"}},
-     {"output": {"task_status": "SUCCEEDED", "video_url": "https://cdn.example/a.mp4"}},
+     {"output": {"task_status": "SUCCEEDED", "video_url": ["https://cdn.example/a.mp4"]}},
      "/compat/vendors/mtree/Berry1.0/v1/generation"),
 ])
 def test_raw_native_jobs_use_correct_id_namespace_and_get(operation, submit_body, status, expected_family):
@@ -220,12 +248,68 @@ def test_openai_output_video_index():
         api.wait_video(replies(value), "id1", OPENAI_VIDEO, result_index=2)
 
 
+def test_berry_response_preserves_order_and_usage():
+    family = "/compat/vendors/mtree/Berry1.0/v1/generation"
+    # Public BerryTask success example. Multi-output jobs use the same URL array.
+    raw = {
+        "code": "200", "message": "Success", "request_id": "example-request-id",
+        "output": {"task_id": "example-task-id", "task_status": "SUCCEEDED",
+                   "video_url": ["https://example.com/result.mp4"]},
+        "usage": {"duration": 5, "input_video_duration": 0, "output_video_duration": 5, "resolution": "1080P"},
+    }
+    url, meta = api.wait_video(replies(raw), "example-task-id", family)
+    assert url == "https://example.com/result.mp4" and meta["result"] == raw
+    raw["output"]["video_url"].append("https://example.com/result-2.mp4")
+    assert api.wait_video(replies(raw), "example-task-id", family, result_index=1)[0].endswith("/result-2.mp4")
+    for index in (-1, 2):
+        with pytest.raises(RuntimeError, match=f"result_index={index}"):
+            api.wait_video(replies(raw), "example-task-id", family, result_index=index)
+    raw["output"]["video_url"] = []
+    with pytest.raises(RuntimeError, match="did not include a video URL"):
+        api.wait_video(replies(raw), "example-task-id", family)
+
+
+@pytest.mark.parametrize("family,extra", [
+    ("/queue/alibaba/wan-3.0", {"usage": {"input_seconds": 0, "output_seconds": 2, "billing_seconds": 2}}),
+    ("/queue/fal-ai/vidu", {"cover_image": {"url": "https://example.com/cover.jpeg"}, "seed": 41}),
+    ("/queue/kling/v4", {"usage": {"input_duration": 0.0, "output_duration": 5.041}}),
+    ("/queue/fal-ai/kling-video", {}),
+    ("/queue/fal-ai/veo3.1", {}),
+])
+def test_queue_video_response_keeps_provider_fields(family, extra):
+    result = {"video": {"url": "https://example.com/generated.mp4", "content_type": "video/mp4"}, **extra}
+    client = replies({"status": "COMPLETED", "request_id": "qvideo-example", "result": result})
+    url, meta = api.wait_video(client, "qvideo-example", family)
+    assert url == result["video"]["url"] and meta["result"] == result
+
+
+def test_queue_completed_status_with_no_url_uses_result_endpoint():
+    family = "/queue/fal-ai/veo3.1"
+    client = replies({"status": "COMPLETED", "result": {"video": {"content_type": "video/mp4"}}},
+                     {"video": {"url": "https://example.com/generated.mp4"}})
+    assert api.wait_video(client, "qvideo-example", family)[0] == "https://example.com/generated.mp4"
+    assert [call.args for call in client.request.call_args_list] == [
+        ("GET", f"{family}/requests/qvideo-example/status"), ("GET", f"{family}/requests/qvideo-example")]
+
+
 @pytest.mark.parametrize("family,value,match", [
     (SEEDANCE, {"status": "failed", "error": {"code": "CannotGenerate"}}, "CannotGenerate"),
     (SEEDANCE, {"status": "cancelled"}, "cancelled"),
     (SEEDANCE, {"status": "expired"}, "expired"),
     ("/queue/minimax/h3", {"status": "FAILED", "detail": [{"type": "unsupported"}]}, "unsupported"),
     ("/queue/bytedance/seedance-2.0", {"status": "COMPLETED", "detail": [{"type": "failed-job"}]}, "failed-job"),
+    ("/compat/vendors/mtree/Berry1.0/v1/generation", {
+        "code": "upstream_error", "message": "Generation failed", "request_id": "request-example",
+        "output": {"task_id": "qvideo-33", "task_status": "FAILED", "code": "upstream_error",
+                   "message": "Generation failed"}}, "upstream_error"),
+    (WAN_TASKS, {"output": {"task_id": "qvideo-33", "task_status": "FAILED", "code": "TaskFailed",
+                            "message": "Video generation failed"}}, "TaskFailed"),
+    (WAN_TASKS, {"output": {"task_id": "qvideo-33", "task_status": "UNKNOWN"}}, "UNKNOWN"),
+    (MAGI, {"status": "failed", "error": {"code": "InputSensitiveContentDetected"}}, "InputSensitiveContentDetected"),
+    ("/queue/alibaba/wan-3.0", {"status": "COMPLETED", "detail": {"loc": ["body"], "msg": "Generation failed",
+                                                                  "type": "InvalidParameter"}}, "InvalidParameter"),
+    ("/queue/kling/v4", {"status": "COMPLETED", "detail": {"loc": ["body"], "msg": "Video generation failed",
+                                                          "type": "upstream_error"}}, "upstream_error"),
 ])
 def test_failed_task_keeps_recovery_handle_without_resubmission(family, value, match):
     client = replies(value)

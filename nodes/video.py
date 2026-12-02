@@ -214,7 +214,7 @@ class QiniuVideoTaskStatus:
         return float("nan")
 
     def status(self, task_id, task_family):
-        status, raw = video_status(QiniuClient.from_env(), task_id.strip(), task_family.strip())
+        status, raw = video_status(QiniuClient.from_env(), task_id, task_family.strip())
         return status, _json(raw)
 
 
@@ -227,13 +227,13 @@ class QiniuVideoResult:
     @classmethod
     def INPUT_TYPES(cls):
         return {"required": {"task_id": _ID, "task_family": _FAMILY}, "optional": {
-            "result_index": ("INT", {"default": 0, "min": 0, "max": 100,
+            "result_index": ("INT", {"default": 0, "min": 0,
                                      "tooltip": "Select an item when the provider returns multiple videos."}),
             **_poll_inputs(),
         }}
 
     def result(self, task_id, task_family, result_index=0, poll_interval=5, timeout=1800):
-        return _wait_and_load(QiniuClient.from_env(), task_id.strip(), task_family.strip(),
+        return _wait_and_load(QiniuClient.from_env(), task_id, task_family.strip(),
                               poll_interval, timeout, result_index)
 
 

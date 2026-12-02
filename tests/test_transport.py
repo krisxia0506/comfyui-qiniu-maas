@@ -35,21 +35,29 @@ class TransportTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.client.request("GET", "/", headers={"AUTHORIZATION": "secret"})
 
-    @patch.object(requests, "get")
+    @patch.object(client.urllib3, "HTTPSConnectionPool")
     @patch.object(client.socket, "getaddrinfo", return_value=[(2, 1, 6, "", ("8.8.8.8", 443))])
-    def test_unsigned_download(self, resolve, get):
-        response = get.return_value
-        response.is_redirect = False
-        response.status_code = 200
-        response.__enter__.return_value = response
-        response.iter_content.return_value = [b"media"]
+    def test_unsigned_download(self, resolve, pool):
+        response = pool.return_value.urlopen.return_value
+        response.status = 200
+        response.stream.return_value = [b"media"]
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp, "video.mp4")
             self.client.download_to("https://cdn.example/file", p)
             self.assertEqual(p.read_bytes(), b"media")
-            response.iter_content.side_effect = OSError("connection lost")
+            response.stream.side_effect = OSError("connection lost")
             with self.assertRaises(OSError):
                 self.client.download_to("https://cdn.example/file", p)
             self.assertEqual(p.read_bytes(), b"media")
             self.assertEqual(list(p.parent.iterdir()), [p])
-        self.assertNotIn("headers", get.call_args.kwargs)
+        self.assertEqual(pool.call_args.args, ("8.8.8.8", 443))
+        self.assertEqual(pool.call_args.kwargs["server_hostname"], "cdn.example")
+        self.assertEqual(pool.return_value.urlopen.call_args.kwargs["headers"], {"Host": "cdn.example"})
+
+    def test_nested_errors(self):
+        self.assertEqual(client._error_detail({"detail": [{"msg": "field required"}]}), "field required")
+
+    @patch.object(client.socket, "getaddrinfo", return_value=[(2, 1, 6, "", ("127.0.0.1", 80))])
+    def test_private_download_address(self, resolve):
+        with self.assertRaisesRegex(ValueError, "public host"):
+            self.client.download("http://cdn.example/file")

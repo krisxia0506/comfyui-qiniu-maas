@@ -4,24 +4,62 @@ import ipaddress
 import os
 import socket
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
 import requests
+import urllib3
 
 
 class QiniuAPIError(RuntimeError):
     pass
 
 
-def _media_url(url):
+def _error_detail(value):
+    if isinstance(value, str):
+        return value
+    if isinstance(value, list):
+        return " | ".join(filter(None, (_error_detail(item) for item in value[:3])))
+    if isinstance(value, dict):
+        for key in ("error", "detail", "message", "msg", "code", "type"):
+            if key in value:
+                result = _error_detail(value[key])
+                if result:
+                    return result
+    if isinstance(value, (int, float)):
+        return str(value)
+    return ""
+
+
+def _open_media(url, timeout):
     parts = urlsplit(url)
     if parts.scheme not in {"http", "https"} or not parts.hostname or parts.username is not None:
         raise ValueError("Expected a public HTTP(S) media URL")
-    ips = socket.getaddrinfo(parts.hostname, parts.port, type=socket.SOCK_STREAM)
-    if not ips or any(not ipaddress.ip_address(entry[4][0]).is_global for entry in ips):
+    secure = parts.scheme == "https"
+    port = parts.port or (443 if secure else 80)
+    try:
+        addresses = socket.getaddrinfo(parts.hostname, port, type=socket.SOCK_STREAM)
+    except OSError:
+        raise QiniuAPIError("Could not resolve the media host") from None
+    ips = list(dict.fromkeys(entry[4][0] for entry in addresses))
+    if not ips or any(not ipaddress.ip_address(ip).is_global for ip in ips):
         raise ValueError("Media download requires a public host")
-    return url
+    target = requests.utils.requote_uri(urlunsplit(("", "", parts.path or "/", parts.query, "")))
+    for ip in ips:
+        # Connect to the address we checked, retaining the original TLS name and HTTP host.
+        if secure:
+            pool = urllib3.HTTPSConnectionPool(ip, port, server_hostname=parts.hostname,
+                assert_hostname=parts.hostname, cert_reqs="CERT_REQUIRED", ca_certs=requests.certs.where())
+        else:
+            pool = urllib3.HTTPConnectionPool(ip, port)
+        try:
+            response = pool.urlopen("GET", target, headers={"Host": parts.netloc}, retries=False,
+                timeout=urllib3.Timeout(connect=timeout[0], read=timeout[1]), redirect=False, preload_content=False)
+            return pool, response
+        except urllib3.exceptions.HTTPError:
+            pool.close()
+    raise QiniuAPIError("Could not connect to the media host")
 
 
 class QiniuClient:
@@ -67,38 +105,36 @@ class QiniuClient:
                     body = response.json()
                 except ValueError:
                     body = {}
-                detail = body.get("error", body) if isinstance(body, dict) else {}
-                if isinstance(detail, dict):
-                    detail = detail.get("message") or detail.get("code") or detail.get("type", "")
-                detail = " ".join(str(detail or "").replace(self._api_key, "[redacted]").split())[:500]
+                detail = " ".join(_error_detail(body).replace(self._api_key, "[redacted]").split())[:500]
                 request_id = (response.headers.get("http_x_reqid") or response.headers.get("X-Reqid")
                               or response.headers.get("X-Request-Id"))
                 suffix = f" (request ID {request_id})" if request_id else ""
                 raise QiniuAPIError(f"Qiniu API HTTP {response.status_code}{suffix}: {detail}".rstrip(": "))
         return response
 
+    @contextmanager
     def _media_response(self, url):
-        # Returned CDN links carry their own signature. Keep the MaaS key on its API origin.
+        # Signed CDN links have their own authentication. Validate every redirect target.
         for _ in range(6):
-            url = _media_url(url)
+            pool, response = _open_media(url, self.timeout)
             try:
-                response = requests.get(url, timeout=self.timeout, stream=True, allow_redirects=False,
-                                        auth=lambda req: req)
-            except requests.RequestException as exc:
-                raise QiniuAPIError(f"Media download failed ({type(exc).__name__})") from None
-            if response.is_redirect:
-                with response:
+                if response.status in {301, 302, 303, 307, 308} and response.headers.get("Location"):
                     url = urljoin(url, response.headers["Location"])
-                continue
-            if response.status_code == 200:
-                return response
-            with response:
-                raise QiniuAPIError(f"Media download returned HTTP {response.status_code}")
+                    continue
+                if response.status != 200:
+                    raise QiniuAPIError(f"Media download returned HTTP {response.status}")
+                yield response
+                return
+            except urllib3.exceptions.HTTPError as exc:
+                raise QiniuAPIError(f"Media transfer failed ({type(exc).__name__})") from None
+            finally:
+                response.close()
+                pool.close()
         raise QiniuAPIError("Too many media download redirects")
 
     def download(self, url):
         with self._media_response(url) as response:
-            return response.content
+            return response.read()
 
     def download_to(self, url, path):
         path = Path(path)
@@ -106,7 +142,7 @@ class QiniuClient:
             tmp = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
             try:
                 with tmp:
-                    for chunk in response.iter_content(1024 * 1024):
+                    for chunk in response.stream(1024 * 1024):
                         tmp.write(chunk)
                 os.replace(tmp.name, path)
             finally:

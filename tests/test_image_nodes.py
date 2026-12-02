@@ -227,11 +227,34 @@ def test_async_timeout_is_resumable_and_performs_no_new_submit(client, monkeypat
     from qiniu_comfy.qiniu_maas import image_queue
 
     client.request.return_value = api_response({"status": "IN_PROGRESS"})
-    ticks = iter((0, 0.2, 1.0))
-    monkeypatch.setattr(image_queue, "time", SimpleNamespace(monotonic=lambda: next(ticks), sleep=lambda delay: None))
+    clock = SimpleNamespace(value=0.0)
+    monkeypatch.setattr(image_queue, "time", SimpleNamespace(monotonic=lambda: clock.value,
+                        sleep=lambda delay: setattr(clock, "value", clock.value + delay)))
     with pytest.raises(TimeoutError, match="qimage-company.user"):
         nodes.QiniuImageTaskResult().run("qimage-company.user", "/queue/fal-ai/kling-image", 1, 2)
-    assert all(call.args[0] == "GET" for call in client.request.call_args_list)
+    assert client.request.call_count == 1 and client.request.call_args.args[0] == "GET"
+    assert client.request.call_args.kwargs["timeout"].total == 1 and clock.value == 1
+
+
+def test_fal_result_get_uses_only_remaining_status_budget(client, monkeypatch, mock_comfy):
+    from qiniu_comfy.qiniu_maas import image_queue
+
+    clock = SimpleNamespace(value=0)
+    monkeypatch.setattr(image_queue, "time", SimpleNamespace(monotonic=lambda: clock.value))
+
+    def get(method, path, timeout):
+        assert method == "GET"
+        if path.endswith("/status"):
+            assert timeout.total == 10
+            clock.value = 7
+            return api_response({"status": "COMPLETED"})
+        assert timeout.total == 3 and timeout.connect_timeout == 3
+        return api_response({"images": [{"url": "https://cdn.example/image.png"}]})
+
+    client.request.side_effect = get
+    client.download.return_value = base64.b64decode(image_encoded())
+    result = nodes.QiniuImageTaskResult().run("qimage-test", "/queue/openai/gpt-image-2", timeout_seconds=10)
+    assert len(result[0]) == 1
 
 
 def test_gif_returns_frames_in_one_batch(client):
