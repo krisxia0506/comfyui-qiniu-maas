@@ -300,6 +300,30 @@ def test_partial_and_failed_streams_are_not_reported_as_success(kind, record, er
         read_text_response(kind, response(event(record), event_stream=True), True)
 
 
+@pytest.mark.parametrize("protocol,frames", [
+    ("chat", [
+        {"choices": [{"delta": {"content": "OK"}, "finish_reason": "stop"}]},
+        {"choices": [], "usage": {"completion_tokens": 1}}, "[DONE]",
+    ]),
+    ("messages", [{"type": "message_stop"}]),
+    ("responses", [{"type": "response.completed", "response": {"id": "r"}}]),
+    ("responses", [{"type": "response.incomplete", "response": {"id": "r", "incomplete_details": {"reason": "max_output_tokens"}}}]),
+    ("interactions", [{"event_type": "interaction.completed", "interaction": {"id": "i"}}]),
+])
+def test_terminal_event_closes_keepalive_connections_without_waiting_for_eof(protocol, frames):
+    result = response("", event_stream=True)
+
+    def chunks(chunk_size):
+        for frame in frames:
+            yield event(frame).encode("utf-8")
+        raise AssertionError("Read past the terminal SSE event on a keepalive connection")
+
+    result.iter_content = chunks
+    _, raw, _, _ = read_text_response(protocol, result, True)
+    assert [r["data"] for r in json.loads(raw)] == frames
+    assert result.raw.closed
+
+
 @pytest.mark.parametrize("cls,args,options", [
     (nodes.QiniuChat, ("m", "p"), {"request_json": "[]"}),
     (nodes.QiniuChat, ("m", "p"), {"request_json": '{"stream":"false"}'}),

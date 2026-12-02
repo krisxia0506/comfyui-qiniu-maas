@@ -89,7 +89,7 @@ def _stream_result(protocol, response, request_id):
         events.append({**event, "data": value})
         if value == "[DONE]":
             finished = True
-            continue
+            break
         if not isinstance(value, dict):
             _check_error({}, event.get("event"), request_id)
             continue
@@ -109,13 +109,16 @@ def _stream_result(protocol, response, request_id):
                 fragments.append(_blocks_text([value.get("content_block") or {}]))
             elif kind == "content_block_delta" and delta.get("type") == "text_delta":
                 fragments.append(delta["text"])
-            finished |= kind == "message_stop"
+            if kind == "message_stop":
+                finished = True
+                break
         elif protocol == "responses":
             if kind in ("response.output_text.delta", "response.refusal.delta"):
                 fragments.append(value["delta"])
             if kind in ("response.completed", "response.incomplete"):
                 final_text = _response_text(envelope)
                 finished = True
+                break
         elif protocol == "vertex":
             fragments.append(_vertex_text(value))
             finished |= bool(_first(value.get("candidates")).get("finishReason") or
@@ -126,6 +129,7 @@ def _stream_result(protocol, response, request_id):
             if kind == "interaction.completed":
                 final_text = _interaction_text(envelope)
                 finished = True
+                break
     if not finished:
         raise RuntimeError(f"MaaS text stream ended before completion (request ID {request_id or 'unknown'})")
     return final_text or "".join(fragments), json.dumps(events, ensure_ascii=False), response_id

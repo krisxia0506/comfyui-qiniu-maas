@@ -1,0 +1,580 @@
+{
+  "QiniuBatchSubmit": {
+    "display_name": "七牛 提交批量推理任务",
+    "description": "用模型 ID 和输入文件创建一批推理请求。",
+    "inputs": {
+      "name": {"name": "任务名称"},
+      "model": {"name": "模型"},
+      "input_files_url": {"name": "输入文件链接"},
+      "description": {"name": "任务说明"},
+      "request_json": {"name": "原生请求 JSON"}
+    },
+    "outputs": {
+      "0": {"name": "批量任务 ID"},
+      "1": {"name": "完整响应 JSON"}
+    }
+  },
+  "QiniuBatchStatus": {
+    "display_name": "七牛 查询批量推理任务",
+    "description": "按已提交的任务 ID 读取处理进度与输出信息。",
+    "inputs": {
+      "batch_id": {"name": "批量任务 ID"}
+    },
+    "outputs": {
+      "0": {"name": "状态"},
+      "1": {"name": "状态说明"},
+      "2": {"name": "结果文件链接"},
+      "3": {"name": "完整响应 JSON"}
+    }
+  },
+  "QiniuBatchList": {
+    "display_name": "七牛 批量推理任务列表",
+    "description": "列出当前账户的批量推理任务。",
+    "inputs": {
+      "page": {"name": "页码"},
+      "page_size": {"name": "每页数量"}
+    },
+    "outputs": {
+      "0": {"name": "批量任务 ID 列表 JSON"},
+      "1": {"name": "完整响应 JSON"}
+    }
+  },
+  "QiniuChat": {
+    "display_name": "七牛 Chat Completions 对话",
+    "description": "使用 OpenAI Chat Completions 格式生成文本，可接入图片、工具和完整对话历史。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "prompt": {"name": "提示词"},
+      "endpoint": {"name": "接口"},
+      "image": {"name": "图像"},
+      "system_prompt": {"name": "系统提示词"},
+      "stream": {"name": "流式返回"},
+      "request_json": {"name": "原生请求 JSON"}
+    },
+    "outputs": {
+      "0": {"name": "文本"},
+      "1": {"name": "完整响应 JSON"},
+      "2": {"name": "响应 ID"},
+      "3": {"name": "请求 ID"}
+    }
+  },
+  "QiniuMessages": {
+    "display_name": "七牛 Anthropic Messages 对话",
+    "description": "使用 Claude Messages 协议处理文字、图片、工具调用和多轮对话。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "prompt": {"name": "提示词"},
+      "anthropic_version": {"name": "Anthropic API 版本"},
+      "max_tokens": {"name": "最大输出 Token 数"},
+      "anthropic_beta": {"name": "Anthropic Beta 标识"},
+      "image": {"name": "图像"},
+      "system_prompt": {"name": "系统提示词"},
+      "stream": {"name": "流式返回"},
+      "request_json": {"name": "原生请求 JSON"}
+    },
+    "outputs": {
+      "0": {"name": "文本"},
+      "1": {"name": "完整响应 JSON"},
+      "2": {"name": "响应 ID"},
+      "3": {"name": "请求 ID"}
+    }
+  },
+  "QiniuResponses": {
+    "display_name": "七牛 OpenAI Responses 对话",
+    "description": "调用 OpenAI Responses，可用上一次响应 ID 继续对话或提交工具结果。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "prompt": {"name": "提示词"},
+      "previous_response_id": {"name": "上次响应 ID"},
+      "image": {"name": "图像"},
+      "system_prompt": {"name": "系统提示词"},
+      "stream": {"name": "流式返回"},
+      "request_json": {"name": "原生请求 JSON"}
+    },
+    "outputs": {
+      "0": {"name": "文本"},
+      "1": {"name": "完整响应 JSON"},
+      "2": {"name": "响应 ID"},
+      "3": {"name": "请求 ID"}
+    }
+  },
+  "QiniuGeminiGenerateContent": {
+    "display_name": "七牛 Gemini 生成内容",
+    "description": "通过 Vertex GenerateContent 使用 Gemini 的文字、图片、函数调用和结构化输出。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "prompt": {"name": "提示词"},
+      "api_version": {"name": "API 版本"},
+      "image": {"name": "图像"},
+      "system_prompt": {"name": "系统提示词"},
+      "stream": {"name": "流式返回"},
+      "request_json": {"name": "原生请求 JSON"},
+      "file_id": {"name": "文件 ID"}
+    },
+    "outputs": {
+      "0": {"name": "文本"},
+      "1": {"name": "完整响应 JSON"},
+      "2": {"name": "响应 ID"},
+      "3": {"name": "请求 ID"}
+    }
+  },
+  "QiniuGeminiInteractions": {
+    "display_name": "七牛 Gemini Interactions 对话",
+    "description": "创建一次 Gemini 交互，支持多模态输入、工具步骤与交互 ID 续接。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "prompt": {"name": "提示词"},
+      "api_version": {"name": "API 版本"},
+      "api_revision": {"name": "协议修订版"},
+      "previous_interaction_id": {"name": "上次交互 ID"},
+      "image": {"name": "图像"},
+      "system_prompt": {"name": "系统提示词"},
+      "stream": {"name": "流式返回"},
+      "request_json": {"name": "原生请求 JSON"}
+    },
+    "outputs": {
+      "0": {"name": "文本"},
+      "1": {"name": "完整响应 JSON"},
+      "2": {"name": "响应 ID"},
+      "3": {"name": "请求 ID"}
+    }
+  },
+  "QiniuTextToImage": {
+    "display_name": "七牛 OpenAI 文生图",
+    "description": "使用七牛 OpenAI Images 接口将文字提示生成图片。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "prompt": {"name": "提示词"},
+      "protocol": {"name": "协议"},
+      "size": {"name": "尺寸"},
+      "quality": {"name": "质量"},
+      "output_format": {"name": "输出格式"},
+      "n": {"name": "生成张数"},
+      "stream": {"name": "流式返回"},
+      "options_json": {"name": "原生参数 JSON"}
+    },
+    "outputs": {
+      "0": {"name": "图像"},
+      "1": {"name": "完整响应 JSON"},
+      "2": {"name": "结果链接 JSON"},
+      "3": {"name": "透明度蒙版"},
+      "4": {"name": "SVG"},
+      "5": {"name": "请求 ID"}
+    }
+  },
+  "QiniuImageEdit": {
+    "display_name": "七牛 OpenAI 图像编辑",
+    "description": "按提示词编辑输入图片，可连接图像批次、蒙版和标注图。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "prompt": {"name": "提示词"},
+      "protocol": {"name": "协议"},
+      "size": {"name": "尺寸"},
+      "quality": {"name": "质量"},
+      "output_format": {"name": "输出格式"},
+      "n": {"name": "生成张数"},
+      "stream": {"name": "流式返回"},
+      "options_json": {"name": "原生参数 JSON"},
+      "image": {"name": "图像"},
+      "mask": {"name": "蒙版"},
+      "markup": {"name": "标注图像"},
+      "encoding": {"name": "请求编码"}
+    },
+    "outputs": {
+      "0": {"name": "图像"},
+      "1": {"name": "完整响应 JSON"},
+      "2": {"name": "结果链接 JSON"},
+      "3": {"name": "透明度蒙版"},
+      "4": {"name": "SVG"},
+      "5": {"name": "请求 ID"}
+    }
+  },
+  "QiniuGeminiImage": {
+    "display_name": "七牛 Gemini 生图与编辑",
+    "description": "使用 Gemini 生成图片，也可以接入原图进行编辑。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "prompt": {"name": "提示词"},
+      "protocol": {"name": "协议"},
+      "image": {"name": "图像"},
+      "stream": {"name": "流式返回"},
+      "options_json": {"name": "原生参数 JSON"}
+    },
+    "outputs": {
+      "0": {"name": "图像"},
+      "1": {"name": "完整响应 JSON"},
+      "2": {"name": "结果链接 JSON"},
+      "3": {"name": "透明度蒙版"},
+      "4": {"name": "SVG"},
+      "5": {"name": "请求 ID"}
+    }
+  },
+  "QiniuSeedreamImage": {
+    "display_name": "七牛 Seedream 生图与编辑",
+    "description": "通过七牛调用字节跳动 Seedream 生成或编辑图片。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "prompt": {"name": "提示词"},
+      "image": {"name": "图像"},
+      "options_json": {"name": "原生参数 JSON"}
+    },
+    "outputs": {
+      "0": {"name": "图像"},
+      "1": {"name": "完整响应 JSON"},
+      "2": {"name": "结果链接 JSON"},
+      "3": {"name": "透明度蒙版"},
+      "4": {"name": "SVG"},
+      "5": {"name": "请求 ID"}
+    }
+  },
+  "QiniuImageQueueSubmit": {
+    "display_name": "七牛 FAL 图片任务提交",
+    "description": "按所选接口提交图片生成任务，返回任务 ID 和取回结果所需的路径。",
+    "inputs": {
+      "endpoint": {"name": "接口"},
+      "prompt": {"name": "提示词"},
+      "options_json": {"name": "原生参数 JSON"},
+      "fal_webhook": {"name": "FAL 回调地址"}
+    },
+    "outputs": {
+      "0": {"name": "任务 ID"},
+      "1": {"name": "结果路径"},
+      "2": {"name": "完整响应 JSON"}
+    }
+  },
+  "QiniuImageTaskResult": {
+    "display_name": "七牛 获取图片任务结果",
+    "description": "根据已有任务 ID 等待并读取生成的图片。",
+    "inputs": {
+      "task_id": {"name": "任务 ID"},
+      "result_route": {"name": "结果路径"},
+      "timeout_seconds": {"name": "超时时间（秒）"},
+      "poll_interval_seconds": {"name": "轮询间隔（秒）"}
+    },
+    "outputs": {
+      "0": {"name": "图像"},
+      "1": {"name": "完整响应 JSON"},
+      "2": {"name": "结果链接 JSON"},
+      "3": {"name": "透明度蒙版"},
+      "4": {"name": "SVG"},
+      "5": {"name": "请求 ID"}
+    }
+  },
+  "QiniuSeedanceTextToVideo": {
+    "display_name": "七牛 Seedance 文生视频",
+    "description": "通过 Seedance 根据提示词生成视频，返回成片及任务 ID。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "prompt": {"name": "提示词"},
+      "duration": {"name": "时长（秒）"},
+      "resolution": {"name": "分辨率"},
+      "aspect_ratio": {"name": "宽高比"},
+      "generate_audio": {"name": "生成声音"},
+      "options_json": {"name": "原生参数 JSON"},
+      "poll_interval": {"name": "轮询间隔（秒）"},
+      "timeout": {"name": "超时时间（秒）"}
+    },
+    "outputs": {
+      "0": {"name": "视频"},
+      "1": {"name": "任务 ID"},
+      "2": {"name": "元数据 JSON"}
+    }
+  },
+  "QiniuSeedanceFirstLastFrameToVideo": {
+    "display_name": "七牛 Seedance 首尾帧生视频",
+    "description": "通过 Seedance 将首帧和可选的尾帧生成视频。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "prompt": {"name": "提示词"},
+      "first_frame_url": {"name": "首帧图片链接"},
+      "last_frame_url": {"name": "尾帧图片链接"},
+      "first_frame": {"name": "首帧图像"},
+      "last_frame": {"name": "尾帧图像"},
+      "duration": {"name": "时长（秒）"},
+      "resolution": {"name": "分辨率"},
+      "aspect_ratio": {"name": "宽高比"},
+      "generate_audio": {"name": "生成声音"},
+      "options_json": {"name": "原生参数 JSON"},
+      "poll_interval": {"name": "轮询间隔（秒）"},
+      "timeout": {"name": "超时时间（秒）"}
+    },
+    "outputs": {
+      "0": {"name": "视频"},
+      "1": {"name": "任务 ID"},
+      "2": {"name": "元数据 JSON"}
+    }
+  },
+  "QiniuSeedanceReferenceToVideo": {
+    "display_name": "七牛 Seedance 参考素材生视频",
+    "description": "使用 Seedance，根据参考图片、视频或音频生成视频。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "prompt": {"name": "提示词"},
+      "reference_image_urls": {"name": "参考图片链接"},
+      "reference_video_urls": {"name": "参考视频链接"},
+      "reference_audio_urls": {"name": "参考音频链接"},
+      "reference_images": {"name": "参考图像"},
+      "duration": {"name": "时长（秒）"},
+      "resolution": {"name": "分辨率"},
+      "aspect_ratio": {"name": "宽高比"},
+      "generate_audio": {"name": "生成声音"},
+      "options_json": {"name": "原生参数 JSON"},
+      "poll_interval": {"name": "轮询间隔（秒）"},
+      "timeout": {"name": "超时时间（秒）"}
+    },
+    "outputs": {
+      "0": {"name": "视频"},
+      "1": {"name": "任务 ID"},
+      "2": {"name": "元数据 JSON"}
+    }
+  },
+  "QiniuMiniMaxTextToVideo": {
+    "display_name": "七牛 MiniMax H3 文生视频",
+    "description": "通过 MiniMax 根据提示词生成视频。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "prompt": {"name": "提示词"},
+      "duration": {"name": "时长（秒）"},
+      "resolution": {"name": "分辨率"},
+      "aspect_ratio": {"name": "宽高比"},
+      "prompt_expansion_mode": {"name": "提示词扩写模式"},
+      "options_json": {"name": "原生参数 JSON"},
+      "poll_interval": {"name": "轮询间隔（秒）"},
+      "timeout": {"name": "超时时间（秒）"}
+    },
+    "outputs": {
+      "0": {"name": "视频"},
+      "1": {"name": "任务 ID"},
+      "2": {"name": "元数据 JSON"}
+    }
+  },
+  "QiniuMiniMaxFirstLastFrameToVideo": {
+    "display_name": "七牛 MiniMax H3 首尾帧生视频",
+    "description": "将可公开访问的首帧或尾帧图片链接提交给 MiniMax 生成视频。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "prompt": {"name": "提示词"},
+      "first_frame_url": {"name": "首帧图片链接"},
+      "last_frame_url": {"name": "尾帧图片链接"},
+      "duration": {"name": "时长（秒）"},
+      "resolution": {"name": "分辨率"},
+      "prompt_expansion_mode": {"name": "提示词扩写模式"},
+      "options_json": {"name": "原生参数 JSON"},
+      "poll_interval": {"name": "轮询间隔（秒）"},
+      "timeout": {"name": "超时时间（秒）"}
+    },
+    "outputs": {
+      "0": {"name": "视频"},
+      "1": {"name": "任务 ID"},
+      "2": {"name": "元数据 JSON"}
+    }
+  },
+  "QiniuMiniMaxReferenceToVideo": {
+    "display_name": "七牛 MiniMax H3 参考素材生视频",
+    "description": "使用 MiniMax 和可公开访问的图片、视频或音频链接生成视频。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "prompt": {"name": "提示词"},
+      "reference_image_urls": {"name": "参考图片链接"},
+      "reference_video_urls": {"name": "参考视频链接"},
+      "reference_audio_urls": {"name": "参考音频链接"},
+      "duration": {"name": "时长（秒）"},
+      "resolution": {"name": "分辨率"},
+      "aspect_ratio": {"name": "宽高比"},
+      "prompt_expansion_mode": {"name": "提示词扩写模式"},
+      "options_json": {"name": "原生参数 JSON"},
+      "poll_interval": {"name": "轮询间隔（秒）"},
+      "timeout": {"name": "超时时间（秒）"}
+    },
+    "outputs": {
+      "0": {"name": "视频"},
+      "1": {"name": "任务 ID"},
+      "2": {"name": "元数据 JSON"}
+    }
+  },
+  "QiniuVideoSubmit": {
+    "display_name": "七牛 提交视频任务",
+    "description": "向所选接口提交原生 JSON 请求，立即返回任务 ID 与任务类型。",
+    "inputs": {
+      "operation": {"name": "操作"},
+      "request_json": {"name": "原生请求 JSON"},
+      "fal_webhook": {"name": "FAL 回调地址"},
+      "origin_format": {"name": "返回原始格式"},
+      "source_task_id": {"name": "源任务 ID"}
+    },
+    "outputs": {
+      "0": {"name": "任务 ID"},
+      "1": {"name": "任务类型"},
+      "2": {"name": "提交响应 JSON"}
+    }
+  },
+  "QiniuVideoTaskStatus": {
+    "display_name": "七牛 查询视频任务状态",
+    "description": "按任务 ID 和任务类型查询当前处理状态。",
+    "inputs": {
+      "task_id": {"name": "任务 ID"},
+      "task_family": {"name": "任务类型"}
+    },
+    "outputs": {
+      "0": {"name": "状态"},
+      "1": {"name": "元数据 JSON"}
+    }
+  },
+  "QiniuVideoResult": {
+    "display_name": "七牛 获取视频任务结果",
+    "description": "等待已有任务完成，取回成片并输出视频。",
+    "inputs": {
+      "task_id": {"name": "任务 ID"},
+      "task_family": {"name": "任务类型"},
+      "result_index": {"name": "结果序号"},
+      "poll_interval": {"name": "轮询间隔（秒）"},
+      "timeout": {"name": "超时时间（秒）"}
+    },
+    "outputs": {
+      "0": {"name": "视频"},
+      "1": {"name": "任务 ID"},
+      "2": {"name": "元数据 JSON"}
+    }
+  },
+  "QiniuModels": {
+    "display_name": "七牛 模型列表",
+    "description": "通过所选模型目录接口列出模型 ID 和原始响应。",
+    "inputs": {
+      "endpoint": {"name": "接口"},
+      "query_json": {"name": "查询参数 JSON"}
+    },
+    "outputs": {
+      "0": {"name": "模型 ID 列表"},
+      "1": {"name": "完整响应 JSON"}
+    }
+  },
+  "QiniuDecision": {
+    "display_name": "七牛 结构化决策",
+    "description": "通过原生决策接口提交输入状态和待判断的问题。",
+    "inputs": {
+      "endpoint": {"name": "接口"},
+      "request_json": {"name": "原生请求 JSON"}
+    },
+    "outputs": {
+      "0": {"name": "完整响应 JSON"}
+    }
+  },
+  "QiniuAudioTranscription": {
+    "display_name": "七牛 音频转文字",
+    "description": "识别输入的音频并返回文字和完整响应。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "transport": {"name": "传输方式"},
+      "audio": {"name": "音频"},
+      "language": {"name": "语言"},
+      "response_format": {"name": "响应格式"},
+      "stream": {"name": "流式返回"},
+      "options_json": {"name": "原生参数 JSON"}
+    },
+    "outputs": {
+      "0": {"name": "文本"},
+      "1": {"name": "完整响应 JSON"}
+    }
+  },
+  "QiniuTextToSpeech": {
+    "display_name": "七牛 文本转语音",
+    "description": "使用所选音色把文字合成为可连接的音频。",
+    "inputs": {
+      "text": {"name": "文本"},
+      "voice_type": {"name": "音色"},
+      "options_json": {"name": "原生参数 JSON"},
+      "pcm_sample_rate": {"name": "PCM 采样率"}
+    },
+    "outputs": {
+      "0": {"name": "音频"},
+      "1": {"name": "元数据 JSON"}
+    }
+  },
+  "QiniuVoices": {
+    "display_name": "七牛 音色列表",
+    "description": "列出七牛语音接口提供的音色 ID。",
+    "outputs": {
+      "0": {"name": "音色 ID 列表"},
+      "1": {"name": "完整响应 JSON"}
+    }
+  },
+  "QiniuImageOCR": {
+    "display_name": "七牛 图片文字识别",
+    "description": "识别图片中的文字。",
+    "inputs": {
+      "image_url": {"name": "图片链接"}
+    },
+    "outputs": {
+      "0": {"name": "文本"},
+      "1": {"name": "完整响应 JSON"}
+    }
+  },
+  "QiniuGeminiFileImport": {
+    "display_name": "七牛 Gemini 导入文件",
+    "description": "将素材导入 Gemini 文件接口，供后续工作流引用。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "source_url": {"name": "源文件链接"},
+      "expires_in": {"name": "有效期（秒）"}
+    },
+    "outputs": {
+      "0": {"name": "文件 ID"},
+      "1": {"name": "状态"},
+      "2": {"name": "完整响应 JSON"}
+    }
+  },
+  "QiniuGeminiFileStatus": {
+    "display_name": "七牛 Gemini 文件状态",
+    "description": "查询已导入文件的状态。",
+    "inputs": {
+      "file_id": {"name": "文件 ID"},
+      "wait_until_ready": {"name": "等待就绪"},
+      "timeout_seconds": {"name": "超时时间（秒）"}
+    },
+    "outputs": {
+      "0": {"name": "文件 ID"},
+      "1": {"name": "状态"},
+      "2": {"name": "完整响应 JSON"}
+    }
+  },
+  "QiniuWebSearch": {
+    "display_name": "七牛 网页搜索",
+    "description": "按查询词搜索网页。",
+    "inputs": {
+      "query": {"name": "搜索词"},
+      "endpoint": {"name": "接口"},
+      "options_json": {"name": "原生参数 JSON"}
+    },
+    "outputs": {
+      "0": {"name": "搜索结果 JSON"},
+      "1": {"name": "完整响应 JSON"}
+    }
+  },
+  "QiniuWebFetch": {
+    "display_name": "七牛 读取网页",
+    "description": "根据网页地址获取页面内容。",
+    "inputs": {
+      "url": {"name": "链接"}
+    },
+    "outputs": {
+      "0": {"name": "Markdown 正文"},
+      "1": {"name": "标题"},
+      "2": {"name": "完整响应 JSON"}
+    }
+  },
+  "QiniuAudioURLTranscription": {
+    "display_name": "七牛 网络音频转文字",
+    "description": "根据音频链接提交语音识别，并读取转写结果。",
+    "inputs": {
+      "audio_url": {"name": "音频链接"},
+      "audio_format": {"name": "音频格式"},
+      "model": {"name": "模型"},
+      "options_json": {"name": "原生参数 JSON"}
+    },
+    "outputs": {
+      "0": {"name": "文本"},
+      "1": {"name": "请求 ID"},
+      "2": {"name": "完整响应 JSON"}
+    }
+  }
+}

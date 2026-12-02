@@ -4,15 +4,15 @@
 
 | 工作流 | Seedance 节点 | MiniMax 节点 |
 | --- | --- | --- |
-| 文生视频 | Qiniu Seedance Text to Video | Qiniu MiniMax Text to Video |
-| 图生视频或首尾帧过渡 | Qiniu Seedance First-Last-Frame to Video | Qiniu MiniMax First-Last-Frame to Video |
-| 多图、视频、音频参考 | Qiniu Seedance Reference to Video | Qiniu MiniMax Reference to Video |
+| 文生视频 | Qiniu Seedance Text to Video | Qiniu MiniMax H3 Text to Video |
+| 图生视频或首尾帧过渡 | Qiniu Seedance First-Last-Frame to Video | Qiniu MiniMax H3 First-Last-Frame to Video |
+| 多图、视频、音频参考 | Qiniu Seedance Reference to Video | Qiniu MiniMax H3 Reference to Video |
 
 每个节点返回视频、`task_id` 和 `metadata_json`。元数据包含任务状态和供应商返回的成片地址，以及接口实际返回的用量、尾帧、种子等字段。临时成片保存在 ComfyUI 的临时目录，需长期保存时接 **Save Video**。
 
 ## 文生视频
 
-例如用 **Qiniu Seedance Text to Video**，选择 `bytedance/doubao-seedance-2-0-mini-260615`，填入提示词“一艘纸船缓缓划过平静的水面”，设置 `duration=4`、`resolution=480p`。也可以用 **Qiniu MiniMax Text to Video**，选择 `minimax/h3`、`duration=4`、`resolution=768P`，或 `minimax/h3-max`、`duration=5`、`resolution=480P`。运行生成节点会向所选模型提交付费任务。
+例如用 **Qiniu Seedance Text to Video**，选择 `bytedance/doubao-seedance-2-0-mini-260615`，填入提示词“一艘纸船缓缓划过平静的水面”，设置 `duration=4`、`resolution=480p`。也可以用 **Qiniu MiniMax H3 Text to Video**，选择 `minimax/h3`、`duration=4`、`resolution=768P`，或 `minimax/h3-max`、`duration=5`、`resolution=480P`。运行生成节点会向所选模型提交付费任务。
 
 | 模型选择 | 分辨率 | 时长 |
 | --- | --- | --- |

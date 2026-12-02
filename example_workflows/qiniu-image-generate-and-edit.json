@@ -1,0 +1,266 @@
+{
+  "id": "3a007128-62f1-515d-b3b8-ea61a69de0d6",
+  "revision": 0,
+  "last_node_id": 4,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "QiniuTextToImage",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        405,
+        435
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            1,
+            2
+          ],
+          "shape": 6
+        },
+        {
+          "name": "response_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "urls_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "alpha_masks",
+          "type": "MASK",
+          "links": null,
+          "shape": 6
+        },
+        {
+          "name": "svg",
+          "type": "SVG",
+          "links": null,
+          "shape": 6
+        },
+        {
+          "name": "request_id",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QiniuTextToImage"
+      },
+      "widgets_values": [
+        "openai/gpt-image-2",
+        "One red wooden ball on a plain blue tabletop. No lettering.",
+        "OpenAI Images Bypass",
+        "1024x1024",
+        "low",
+        "png",
+        1,
+        false,
+        "{}"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "QiniuImageEdit",
+      "pos": [
+        490,
+        0
+      ],
+      "size": [
+        405,
+        495
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": null
+        },
+        {
+          "name": "markup",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            3
+          ],
+          "shape": 6
+        },
+        {
+          "name": "response_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "urls_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "alpha_masks",
+          "type": "MASK",
+          "links": null,
+          "shape": 6
+        },
+        {
+          "name": "svg",
+          "type": "SVG",
+          "links": null,
+          "shape": 6
+        },
+        {
+          "name": "request_id",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QiniuImageEdit"
+      },
+      "widgets_values": [
+        "openai/gpt-image-2",
+        "Change the red ball to bright yellow. Keep the blue table.",
+        "OpenAI Images Bypass",
+        "1024x1024",
+        "low",
+        "png",
+        1,
+        false,
+        "{}",
+        "auto"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "PreviewImage",
+      "pos": [
+        0,
+        585
+      ],
+      "size": [
+        405,
+        355
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "原图 · Original"
+    },
+    {
+      "id": 4,
+      "type": "PreviewImage",
+      "pos": [
+        490,
+        585
+      ],
+      "size": [
+        405,
+        355
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "编辑结果 · Edited"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      1,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      2,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.75,
+      "offset": [
+        72,
+        90
+      ]
+    }
+  },
+  "version": 0.4
+}
