@@ -14,7 +14,7 @@
 
 **原生参数。** 在可选的 `request_json` 中填写原生请求体的全部或部分顶层字段。每个字段整体替换对应控件生成的值，嵌套对象、数组、未知模型参数与工具定义按原样发送。Chat 和 Messages 用 `messages`，Responses 和 Interactions 用 `input`，Vertex 用 `contents`。显式填写这些字段时，它们也决定图片内容和多轮顺序。Vertex 的模型与传输模式由 URL 上的 `model` 和 `stream` 控件决定。[七牛原厂协议](https://docs.modelink.ai/api/chat-native) · [七牛兼容协议](https://docs.modelink.ai/api/chat-openai)
 
-**节点输出。** `text` 给下游连接可见回答。Chat 和 Vertex 取第一个候选。纯工具调用的正文可为空，工具参数、结果、签名、推理块、其他候选和 usage 都在 `response_json`。普通调用返回原始响应 JSON。打开 `stream` 后，`response_json` 返回按接收顺序排列的 SSE 事件数组，每个事件保留 `event`、`data` 以及存在的 `id` 和 `retry`。流结束后，节点将完整文本交给下游。
+**节点输出。** `text` 给下游连接可见回答。Chat 和 Vertex 取第一个候选。纯工具调用的正文可为空，工具参数、结果、签名、推理块、其他候选和 usage 都在 `response_json`。普通调用返回原始响应 JSON。打开 `stream` 后，`response_json` 按接收顺序保留截至协议结束标记的 SSE 事件，每个事件包含 `event`、`data` 以及存在的 `id` 和 `retry`。Chat 会保留 `[DONE]` 前的用量事件。收到完整结果后，节点将文本交给下游。
 
 **续接与排查。** `response_id` 是供应商响应标识。可把 Responses 的该端口连到下一次调用的 `previous_response_id`，或把 Interactions 的该端口连到 `previous_interaction_id`。模型及渠道需要支持保存和续接上下文。`request_id` 是七牛网关返回的请求标识，可用于查找调用记录。响应未提供标识时，相应端口为空。[请求 ID](https://docs.modelink.ai/troubleshooting-faq/request-id)
 
