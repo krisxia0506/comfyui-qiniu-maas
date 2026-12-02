@@ -1,13 +1,36 @@
 """Parse UTF-8 server-sent events without losing multiline payloads or event IDs."""
 
 
-def iter_sse_records(response):
+import re
+
+
+_LINE_BREAK = re.compile(br"\r\n|[\r\n]")
+
+
+def _lines(response, chunk_size):
+    parts = []
+    ended_cr = False
+    for chunk in response.iter_content(chunk_size=chunk_size):
+        if not chunk:
+            continue
+        start = int(ended_cr and chunk.startswith(b"\n"))
+        ended_cr = chunk.endswith(b"\r")
+        for split in _LINE_BREAK.finditer(chunk, start):
+            parts.append(chunk[start:split.start()])
+            yield b"".join(parts).decode("utf-8")
+            parts.clear()
+            start = split.end()
+        if start < len(chunk):
+            parts.append(chunk[start:])
+    if parts:
+        yield b"".join(parts).decode("utf-8")
+
+
+def iter_sse_records(response, chunk_size=16384):
     record = {}
     lines = []
     first_line = True
-    # requests' default chunk size can hold up short incremental events.
-    for raw in response.iter_lines(chunk_size=1):
-        line = raw.decode("utf-8") if isinstance(raw, bytes) else raw
+    for line in _lines(response, chunk_size):
         if first_line:
             line = line.removeprefix("\ufeff")
             first_line = False
@@ -33,6 +56,6 @@ def iter_sse_records(response):
         yield {"event": "message", **record, "data": "\n".join(lines)}
 
 
-def iter_sse(response):
-    for event in iter_sse_records(response):
+def iter_sse(response, chunk_size=16384):
+    for event in iter_sse_records(response, chunk_size):
         yield event["event"], event["data"]

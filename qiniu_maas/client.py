@@ -40,7 +40,7 @@ class QiniuClient:
     def from_env(cls):
         return cls(os.environ.get("QINIU_API_KEY"), os.environ.get("QINIU_BASE_URL", "https://api.qnaigc.com"))
 
-    def request(self, method, path, *, json=None, data=None, files=None, params=None, headers=None, stream=False):
+    def request(self, method, path, *, json=None, data=None, files=None, params=None, headers=None, stream=False, timeout=None):
         parsed = urlsplit(path)
         if (not path.startswith("/") or path.startswith("//") or parsed.netloc or parsed.scheme
                 or parsed.fragment or "\\" in path or any(ord(c) < 32 for c in path)):
@@ -55,7 +55,7 @@ class QiniuClient:
         try:
             response = requests.request(
                 method, self.base_url + path, json=json, data=data, files=files, params=params,
-                headers=headers, timeout=self.timeout, stream=stream, allow_redirects=False,
+                headers=headers, timeout=self.timeout if timeout is None else timeout, stream=stream, allow_redirects=False,
                 # Explicit auth prevents requests from overriding Authorization with a netrc entry.
                 auth=lambda req: req,
             )
@@ -71,7 +71,8 @@ class QiniuClient:
                 if isinstance(detail, dict):
                     detail = detail.get("message") or detail.get("code") or detail.get("type", "")
                 detail = " ".join(str(detail or "").replace(self._api_key, "[redacted]").split())[:500]
-                request_id = response.headers.get("X-Request-Id") or response.headers.get("X-Reqid")
+                request_id = (response.headers.get("http_x_reqid") or response.headers.get("X-Reqid")
+                              or response.headers.get("X-Request-Id"))
                 suffix = f" (request ID {request_id})" if request_id else ""
                 raise QiniuAPIError(f"Qiniu API HTTP {response.status_code}{suffix}: {detail}".rstrip(": "))
         return response

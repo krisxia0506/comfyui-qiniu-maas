@@ -14,7 +14,7 @@ class QiniuModels:
     @classmethod
     def INPUT_TYPES(cls):
         return {
-            "required": {"endpoint": (["/v1/models", "/bypass/openai/v1/models",
+            "required": {"endpoint": (["/v1/models", "/v2/market/models", "/bypass/openai/v1/models",
                                        "/bypass/anthropic/v1/models"],)},
             "optional": {"query_json": ("STRING", {"default": "{}", "multiline": True,
                           "tooltip": "Query parameters, e.g. limit and after_id on the Anthropic endpoint."})},
