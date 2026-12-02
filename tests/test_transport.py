@@ -1,0 +1,55 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import requests
+
+from qiniu_comfy.qiniu_maas import client
+QiniuClient = client.QiniuClient
+
+
+class TransportTest(unittest.TestCase):
+    def setUp(self):
+        self.client = QiniuClient("test-token")
+
+    @patch.object(requests, "request")
+    def test_routing_and_error(self, send):
+        response = send.return_value
+        response.status_code = 401
+        response.headers = {"X-Reqid": "trace"}
+        response.json.return_value = {"error": {"message": "bad test-token"}}
+        with self.assertRaisesRegex(client.QiniuAPIError, r"HTTP 401.*trace.*redacted"):
+            self.client.request("POST", "/bypass/openai/v1/responses", json={"model": "example"})
+        self.assertFalse(send.call_args.kwargs["allow_redirects"])
+        self.assertEqual(send.call_args.kwargs["headers"]["Authorization"], "Bearer test-token")
+        self.assertEqual(send.call_count, 1)
+
+    def test_unsafe_origin_and_paths(self):
+        for origin in ("http://example.com", "https://example.com/v1", "https://user@example.com"):
+            with self.assertRaises(ValueError):
+                QiniuClient("test", origin)
+        for path in ("https://elsewhere.example/file", "//evil.example/file", "/a\\b", "file"):
+            with self.assertRaises(ValueError):
+                self.client.request("GET", path)
+        with self.assertRaises(ValueError):
+            self.client.request("GET", "/", headers={"AUTHORIZATION": "secret"})
+
+    @patch.object(requests, "get")
+    @patch.object(client.socket, "getaddrinfo", return_value=[(2, 1, 6, "", ("8.8.8.8", 443))])
+    def test_unsigned_download(self, resolve, get):
+        response = get.return_value
+        response.is_redirect = False
+        response.status_code = 200
+        response.__enter__.return_value = response
+        response.iter_content.return_value = [b"media"]
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp, "video.mp4")
+            self.client.download_to("https://cdn.example/file", p)
+            self.assertEqual(p.read_bytes(), b"media")
+            response.iter_content.side_effect = OSError("connection lost")
+            with self.assertRaises(OSError):
+                self.client.download_to("https://cdn.example/file", p)
+            self.assertEqual(p.read_bytes(), b"media")
+            self.assertEqual(list(p.parent.iterdir()), [p])
+        self.assertNotIn("headers", get.call_args.kwargs)
