@@ -7,7 +7,7 @@
 | 工作流节点 ID | 适用工作流 | 调用入口 |
 | --- | --- | --- |
 | `QiniuChat` | 以 OpenAI Chat Completions 格式调用对话模型 | 默认 `POST /bypass/openai/v1/chat/completions`。需要 OpenAI Chat 原生渠道时选择 `/bypass/openai/v1beta/chat/completions` |
-| `QiniuMessages` | Claude 多轮消息、缓存、工具调用与思考配置 | 默认 `POST /bypass/anthropic/v1/messages`。也可选兼容入口 `/v1/messages` |
+| `QiniuMessages` | Claude 多轮消息、缓存、工具调用与思考配置 | `POST /bypass/anthropic/v1/messages` |
 | `QiniuResponses` | OpenAI 原生 Responses、工具结果回传、用响应 ID 继续下一轮 | `POST /bypass/openai/v1/responses` |
 | `QiniuGeminiGenerateContent` | Gemini 原生多模态、结构化输出、函数调用 | `POST /bypass/vertex/{v1或v1beta}/models/{model}:generateContent`。流式调用使用 `:streamGenerateContent?alt=sse` |
 | `QiniuGeminiInteractions` | Gemini Interactions、状态续接与工具步骤 | `POST /bypass/gemini/{v1或v1beta}/interactions` |
@@ -44,7 +44,7 @@
 
 ### Anthropic Messages
 
-这个对象同时设置系统指令、缓存标记、输出长度和工具定义。`anthropic_beta` 控件接受逗号分隔的 beta 标识。节点发送 `anthropic-version: 2023-06-01`。
+这个对象同时设置系统指令、缓存标记、输出长度和工具定义。`anthropic_beta` 控件接受逗号分隔的 beta 标识。`anthropic_version` 决定发给七牛的版本请求头，默认 `2023-06-01`。当前网关向上游转发消息时使用 `2023-06-01`。
 
 ```json
 {

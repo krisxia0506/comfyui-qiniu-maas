@@ -25,6 +25,17 @@ class TransportTest(unittest.TestCase):
         self.assertEqual(send.call_args.kwargs["headers"]["Authorization"], "Bearer test-token")
         self.assertEqual(send.call_count, 1)
 
+    @patch.object(requests, "request")
+    def test_json_errors_are_utf8_even_with_a_mislabelled_upstream(self, send):
+        response = requests.Response()
+        response.status_code = 429
+        response.encoding = "ISO-8859-1"
+        response._content = '{"detail": {"msg": "模型繁忙"}}'.encode()
+        response._content_consumed = True
+        send.return_value = response
+        with self.assertRaisesRegex(client.QiniuAPIError, "模型繁忙"):
+            self.client.request("GET", "/v1/models")
+
     def test_unsafe_origin_and_paths(self):
         for origin in ("http://example.com", "https://example.com/v1", "https://user@example.com"):
             with self.assertRaises(ValueError):

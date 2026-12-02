@@ -10,7 +10,8 @@ CHAT_PATHS = (
     "/bypass/openai/v1/chat/completions",
     "/bypass/openai/v1beta/chat/completions",
 )
-MESSAGES_PATHS = ("/bypass/anthropic/v1/messages", "/v1/messages")
+MESSAGES_PATH = "/bypass/anthropic/v1/messages"
+ANTHROPIC_VERSION = "2023-06-01"
 VERSIONS = ("v1", "v1beta")
 
 
@@ -89,22 +90,26 @@ class QiniuMessages(_TextNode):
     @classmethod
     def protocol_inputs(cls):
         return {
-            "endpoint": (list(MESSAGES_PATHS),),
+            "anthropic_version": ("STRING", {"default": ANTHROPIC_VERSION, "tooltip": "Anthropic API version header"}),
             "max_tokens": ("INT", {"default": 1024, "min": 1, "max": 2147483647}),
             "anthropic_beta": ("STRING", {"default": "", "tooltip": "Comma-separated anthropic-beta values"}),
         }
 
-    def generate(self, model, prompt, endpoint=MESSAGES_PATHS[0], max_tokens=1024, anthropic_beta="",
+    def generate(self, model, prompt, anthropic_version=ANTHROPIC_VERSION, max_tokens=1024, anthropic_beta="",
                  system_prompt="", stream=False, request_json="{}", image=None):
         body = {"model": model, "max_tokens": max_tokens, "stream": stream, **parse_object(request_json, "request_json")}
         if "messages" not in body:
             body["messages"] = _user_messages(prompt_content("messages", prompt, image))
         if system_prompt:
             body.setdefault("system", system_prompt)
-        headers = {"anthropic-version": "2023-06-01"}
+        version = anthropic_version.strip()
+        # Workflows from the preview used this widget position for an endpoint selector.
+        if version in (MESSAGES_PATH, "/v1/messages"):
+            version = ANTHROPIC_VERSION
+        headers = {"anthropic-version": version or ANTHROPIC_VERSION}
         if anthropic_beta.strip():
             headers["anthropic-beta"] = anthropic_beta.strip()
-        return _post("messages", _choose(endpoint, MESSAGES_PATHS), body, body["stream"], headers=headers)
+        return _post("messages", MESSAGES_PATH, body, body["stream"], headers=headers)
 
 
 class QiniuResponses(_TextNode):

@@ -14,7 +14,7 @@ from ..qiniu_maas.options import parse_object
 OPENAI_BYPASS = "OpenAI Images Bypass"
 OPENAI_COMPATIBLE = "OpenAI Images Compatible"
 VERTEX_BYPASS = "Gemini Vertex Bypass"
-CHAT_COMPATIBLE = "OpenAI Chat Compatible"
+CHAT_COMPATIBLE = "OpenAI Chat Bypass"
 JSON_INPUT = ("STRING", {"default": "{}", "multiline": True})
 PROMPT = ("STRING", {"default": "", "multiline": True})
 
@@ -177,7 +177,7 @@ class QiniuGeminiImage(_ImageNode):
                 content.extend({"type": "image_url", "image_url": {"url": png_data_uri(image, i)}}
                                for i in range(image.shape[0]))
             body = {"model": model, "messages": [{"role": "user", "content": content}], "stream": stream, **options}
-            return _post_images("/v1/chat/completions", json=body, stream=bool(body.get("stream")))
+            return _post_images("/bypass/openai/v1/chat/completions", json=body, stream=bool(body.get("stream")))
         if protocol != VERTEX_BYPASS:
             raise ValueError("Unknown Gemini image protocol.")
         model = model.strip()

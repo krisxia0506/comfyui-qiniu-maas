@@ -48,6 +48,7 @@ def test_text_nodes_have_stable_ids_and_bypass_chat_default():
     assert nodes.QiniuChat.INPUT_TYPES()["optional"]["endpoint"][0] == [
         "/bypass/openai/v1/chat/completions", "/bypass/openai/v1beta/chat/completions",
     ]
+    assert "endpoint" not in nodes.QiniuMessages.INPUT_TYPES()["optional"]
 
 
 def test_chat_normal_entry_point_preserves_native_fields_and_exact_json(send):
@@ -128,6 +129,14 @@ def test_messages_stream_text_across_blocks_without_thinking_or_tool_fragments(s
     text, raw, rid, _ = nodes.QiniuMessages().generate("claude", "test", stream=True)
     assert (text, rid) == ("你好", "m-2")
     assert [record["event"] for record in json.loads(raw)] == [name for name, _ in frames]
+
+
+@pytest.mark.parametrize("widget,expected", [("/v1/messages", "2023-06-01"), ("2025-01-01", "2025-01-01")])
+def test_messages_version_widget_always_calls_the_native_route(send, widget, expected):
+    send.return_value = response({"id": "m", "content": []})
+    nodes.QiniuMessages().generate("claude", "hi", anthropic_version=widget)
+    assert send.call_args.args == ("POST", "/bypass/anthropic/v1/messages")
+    assert send.call_args.kwargs["headers"] == {"anthropic-version": expected}
 
 
 def test_responses_native_input_objects_state_and_tools(send):
@@ -294,7 +303,7 @@ def test_partial_and_failed_streams_are_not_reported_as_success(kind, record, er
 @pytest.mark.parametrize("cls,args,options", [
     (nodes.QiniuChat, ("m", "p"), {"request_json": "[]"}),
     (nodes.QiniuChat, ("m", "p"), {"request_json": '{"stream":"false"}'}),
-    (nodes.QiniuMessages, ("m", "p"), {"endpoint": "/other"}),
+    (nodes.QiniuChat, ("m", "p"), {"endpoint": "/other"}),
     (nodes.QiniuGeminiGenerateContent, ("../other", "p"), {}),
 ])
 def test_invalid_inputs_fail_before_transport(cls, args, options, send):

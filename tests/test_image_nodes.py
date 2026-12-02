@@ -154,7 +154,7 @@ def test_gemini_vertex_and_compatible_use_separate_protocols(client):
     client.request.return_value = api_response("data: " + json.dumps(delta) + "\n\ndata: [DONE]\n\n", sse=True)
     result = node.run("gemini-test", "change", protocol=nodes.CHAT_COMPATIBLE, image=wire, stream=True,
                       options_json='{"image_config":{"image_size":"2K"}}')
-    body = assert_path(client, "/v1/chat/completions")["json"]
+    body = assert_path(client, "/bypass/openai/v1/chat/completions")["json"]
     assert body["image_config"] == {"image_size": "2K"}
     assert len(body["messages"][0]["content"]) == 3
     assert "contents" not in body and len(result[0]) == 1

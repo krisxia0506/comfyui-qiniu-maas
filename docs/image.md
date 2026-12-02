@@ -36,7 +36,7 @@
 
 ## Gemini 与 Seedream
 
-Gemini 默认按 Vertex 格式组装 `contents[].parts`，连接的图片使用 `inlineData`。需要多轮编辑、思考签名或工具时，直接传原始 `contents`、`generationConfig`、`tools` 等字段。例如 `{"generationConfig":{"imageConfig":{"aspectRatio":"16:9","imageSize":"2K"}}}`。启用 `stream` 后调用 `streamGenerateContent?alt=sse`。选择 **OpenAI Chat Compatible** 将改用 `/v1/chat/completions`，原始参数应使用该路由的 `messages`、`image_config` 等字段。图像节点期待模型返回图片，图文模型的纯聊天工作流可使用 Text 分类的节点。[Gemini 原厂协议](https://docs.modelink.ai/api/chat-native) · [Gemini Chat 生图](https://docs.modelink.ai/api/image-openai-gemini-chat)
+Gemini 默认按 Vertex 格式组装 `contents[].parts`，连接的图片使用 `inlineData`。需要多轮编辑、思考签名或工具时，直接传原始 `contents`、`generationConfig`、`tools` 等字段。例如 `{"generationConfig":{"imageConfig":{"aspectRatio":"16:9","imageSize":"2K"}}}`。启用 `stream` 后调用 `streamGenerateContent?alt=sse`。选择 **OpenAI Chat Bypass** 将改用 `/bypass/openai/v1/chat/completions`，原始参数应使用该路由的 `messages`、`image_config` 等字段。图像节点期待模型返回图片，图文模型的纯聊天工作流可使用 Text 分类的节点。[Gemini 原厂协议](https://docs.modelink.ai/api/chat-native) · [Gemini Chat 生图](https://docs.modelink.ai/api/image-openai-gemini-chat)
 
 Seedream 使用火山协议。`image` 接受单图或多图 batch，也可以在 `options_json` 中以 `image` 传入 URL 字符串或数组。提示词、`size`、`watermark`、`response_format`、`optimize_prompt_options`、`layer_decomposition` 和 `layer_decomposition_options` 均按火山协议提交。分层结果保持响应顺序，`z_index`、`name`、`bounding_box` 等信息在 `response_json` 中。[火山生图接口](https://docs.modelink.ai/api/image-volcengine)
 

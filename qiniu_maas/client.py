@@ -1,5 +1,6 @@
 """HTTP transport shared by the ComfyUI nodes."""
 
+import json as jsonlib
 import ipaddress
 import os
 import socket
@@ -102,7 +103,7 @@ class QiniuClient:
         if not 200 <= response.status_code < 300:
             with response:
                 try:
-                    body = response.json()
+                    body = jsonlib.loads(response.content) if isinstance(response.content, bytes) else response.json()
                 except ValueError:
                     body = {}
                 detail = " ".join(_error_detail(body).replace(self._api_key, "[redacted]").split())[:500]
