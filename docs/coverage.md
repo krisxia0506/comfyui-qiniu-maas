@@ -13,6 +13,7 @@
 | Seedream、Gemini Image | `/volcengine/v3/images/generations`、Vertex Generate Content、OpenAI Chat Bypass | 模型原生图像配置；可从 ComfyUI 图片张量构造请求。 |
 | FAL Image Submit、Image Task Result | 图像 OpenAPI 的 23 条 FAL 提交路径及对应状态/结果路由；兼容旧图像任务查询 | 提交返回任务 ID 和查询路径，结果节点可在后续工作流恢复并取得图像。 |
 | Seedance、MiniMax | `/v3/contents/generations/tasks`、`/queue/minimax/{h3,h3-max}/…` | 按文生视频、首尾帧、参考素材拆分。Seedance 接受本地 `IMAGE`；MiniMax 的素材通过公网地址传入。输出原生 `VIDEO`。 |
+| MAGI-2 文生视频 | `/api/v3/contents/generations/tasks` | 接收上游分镜文本，按原生火山格式提交并查询同一任务，输出 1080p 视频、任务 ID 和元数据。 |
 | Video Submit、Task Status、Result | 通用视频、Seedance/Dreamina、MiniMax、Veo、Vidu、Kling、Wan、Magi、Berry | 原生提交节点按路由传请求，包含公开视频规范展开后的 147 个 POST 入口。各家族的状态查询、结果封装和错误分别解析；保留任务 ID 供恢复。 |
 | Web Search、Web Fetch | `/v1/tools/search`、`/v1/search/web`、`/v1/tools/fetch` | 查询返回搜索结果，抓取返回正文和标题，可接到下游文本节点。 |
 | 模型发现 | `/v1/models`、`/v2/market/models` 及 OpenAI/Anthropic Bypass 模型列表 | 返回 ID 与完整原始响应；分页和筛选使用所选路由支持的查询参数。 |

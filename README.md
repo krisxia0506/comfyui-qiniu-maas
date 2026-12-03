@@ -30,7 +30,7 @@ python -m pip install -r custom_nodes/comfyui-qiniu-maas/requirements.txt
 | --- | --- |
 | Text | **Qiniu Chat Completions**、**Qiniu Anthropic Messages**、**Qiniu OpenAI Responses** 使用各自的 Bypass 协议；接 **Preview as Text** 查看回答。另有 Gemini Generate Content 和结构化决策。 |
 | Image | **Qiniu OpenAI Image Generation** 生成图片；把 `images` 接到 **Qiniu OpenAI Image Edit** 的 `image`，再接 **Preview Image**。也可使用 Seedream、Gemini 或 FAL 图像任务队列。 |
-| Video | **Qiniu Seedance** 和 **Qiniu MiniMax** 各有文生视频、首尾帧和参考素材三个节点。选择家族内的具体模型，输出 `VIDEO` 接 **Save Video**。 |
+| Video | **Qiniu MAGI-2 Text to Video** 将分镜生成 1080p 有声视频。Seedance 和 MiniMax 还支持首尾帧和参考素材。把 `VIDEO` 接到 **Save Video** 即可保存成片。 |
 | Tools | **Qiniu Web Search** 检索资料，**Qiniu Web Fetch** 获取网页正文，可将结果接入文本节点。 |
 | Models | **Qiniu List Models** 查询接入点可见的模型 ID。 |
 
@@ -38,11 +38,11 @@ python -m pip install -r custom_nodes/comfyui-qiniu-maas/requirements.txt
 
 ## 示例工作流
 
-在 ComfyUI 的模板库中搜索 `qiniu-suite`，或将下表中的 JSON 下载后拖入画布。六个工作流可独立运行，覆盖全部 23 个七牛节点。点击运行会使用服务端密钥对应账号的额度。无需事先上传素材，MiniMax 示例使用供应商可读取的公开图片。
+在 ComfyUI 的模板库中搜索 `qiniu-suite`，或将下表中的 JSON 下载后拖入画布。六个工作流可独立运行，覆盖全部 24 个七牛节点。点击运行会使用服务端密钥对应账号的额度。无需事先上传素材，MiniMax 示例使用供应商可读取的公开图片。
 
 | 工作流 | 七牛节点 | 运行后可查看的结果 |
 | --- | ---: | --- |
-| [月相科普分镜与成片](example_workflows/qiniu-suite-text-storyboard.json) | 9 | 搜索 NASA 资料并生成两镜中文分镜，分镜自动送入 Seedance Mini。运行一次，在「成片预览与保存」查看 8 秒横屏 MP4。 |
+| [月相科普分镜与成片](example_workflows/qiniu-suite-text-storyboard.json) | 9 | 搜索 NASA 资料，Claude Fable 5.2 整理提纲，GPT-6.2 Astra 写分镜，MAGI-2 生成 8 秒 1080p 横屏有声 MP4。 |
 | [商品主图与改色](example_workflows/qiniu-suite-image-product.json) | 3 | OpenAI 生成杯子主图并改色，Gemini 将它放入咖啡馆场景，分别保存三张图。 |
 | [翠鸟插画与封面](example_workflows/qiniu-suite-image-editorial.json) | 3 | FAL 提交任务，结果节点取回插画，Seedream 依据插画重排封面。分别保存两张图。 |
 | [Seedance 三种生成方式](example_workflows/qiniu-suite-video-seedance.json) | 3 | 文字生成视频，从成片提取首尾帧，再做首尾帧和参考图生成，共保存三段视频。 |

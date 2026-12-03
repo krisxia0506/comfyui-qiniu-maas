@@ -1,6 +1,8 @@
 # 在 ComfyUI 中使用七牛云生视频
 
-在节点搜索框输入 `Qiniu Seedance` 或 `Qiniu MiniMax`，选择生成方式。将节点的 `video` 接到 ComfyUI 自带的 **Save Video**。返回值是 ComfyUI 原生 `VIDEO`，保存时可以保留生成视频的音轨。模型调用使用运行 ComfyUI 服务的环境变量 `QINIU_API_KEY`。
+在节点搜索框输入 `Qiniu MAGI-2`、`Qiniu Seedance` 或 `Qiniu MiniMax`，将节点的 `video` 接到 ComfyUI 自带的 **Save Video**。保存时可以保留生成视频的音轨。模型调用使用运行 ComfyUI 服务的环境变量 `QINIU_API_KEY`。
+
+**Qiniu MAGI-2 Text to Video** 接受上游节点传入的分镜文本，使用 `sandai/magi-2` 生成 4–30 秒、1080p 的视频。在节点中勾选「生成声音」可生成对白和环境声。默认画幅为 16:9。[七牛 MAGI-2 接口](https://docs.modelink.ai/api/video-magi-2)
 
 | 工作流 | Seedance 节点 | MiniMax 节点 |
 | --- | --- | --- |

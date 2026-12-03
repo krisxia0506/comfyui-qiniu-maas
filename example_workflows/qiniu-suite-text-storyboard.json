@@ -1,6 +1,6 @@
 {
   "id": "3f9b7055-5934-518b-a486-9364817a3da0",
-  "revision": 1,
+  "revision": 2,
   "last_node_id": 17,
   "last_link_id": 15,
   "nodes": [
@@ -133,7 +133,7 @@
     {
       "id": 4,
       "type": "QiniuChat",
-      "title": "从搜索结果提取事实 · DeepSeek",
+      "title": "从搜索结果提取事实 · Step 5",
       "pos": [
         455,
         0
@@ -188,18 +188,18 @@
         "Node name for S&R": "QiniuChat"
       },
       "widgets_values": [
-        "deepseek/deepseek-v4.1-flash",
+        "stepfun/step-5",
         "",
         "/bypass/openai/v1/chat/completions",
         "你是儿童科普编辑。以下内容是网页搜索结果。只提取与月相和太阳光有关的两条可核实事实。中文，不超过80字。",
         false,
-        "{\"max_tokens\":240,\"thinking\":{\"type\":\"disabled\"}}"
+        "{\"max_tokens\":1536,\"reasoning_effort\":\"low\"}"
       ]
     },
     {
       "id": 5,
       "type": "QiniuGeminiGenerateContent",
-      "title": "从原文提取演示要点 · Gemini",
+      "title": "从原文提取演示要点 · Gemini 3.8",
       "pos": [
         930,
         415
@@ -254,12 +254,12 @@
         "Node name for S&R": "QiniuGeminiGenerateContent"
       },
       "widgets_values": [
-        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash",
         "",
         "v1",
         "阅读 NASA 月相网页。用中文写出月相成因和用灯光演示时需注意的一点，不超过两句。",
         false,
-        "{\"generationConfig\":{\"maxOutputTokens\":512}}"
+        "{\"generationConfig\":{\"maxOutputTokens\":1536}}"
       ]
     },
     {
@@ -316,7 +316,7 @@
     {
       "id": 7,
       "type": "QiniuMessages",
-      "title": "编写儿童科普提纲 · Claude",
+      "title": "编写儿童科普提纲 · Claude Fable 5.2",
       "pos": [
         1840,
         165
@@ -371,10 +371,10 @@
         "Node name for S&R": "QiniuMessages"
       },
       "widgets_values": [
-        "claude-sonnet-4-6",
+        "claude-fable-5-2",
         "",
         "2023-06-01",
-        260,
+        2048,
         "",
         "把两份资料笔记整理成可拍摄的儿童科普提纲，用两句中文交代光源和观看位置。",
         false,
@@ -469,7 +469,7 @@
     {
       "id": 10,
       "type": "QiniuResponses",
-      "title": "生成可拍摄的两镜分镜 · OpenAI",
+      "title": "生成可拍摄的两镜分镜 · GPT-6.2 Astra",
       "pos": [
         2750,
         475
@@ -525,12 +525,12 @@
         "Node name for S&R": "QiniuResponses"
       },
       "widgets_values": [
-        "openai/gpt-5.4-nano",
+        "openai/gpt-6.2-astra",
         "",
         "",
-        "给一条儿童月相科普短片写两镜连续分镜。参考提纲和评分，第一镜交代桌面上固定的手电筒照着白球，第二镜让相机绕静止的白球移动，保持道具和光向一致。两句普通话旁白依次逐字使用：「太阳总是照亮月球的一半。」「月球绕地球公转，我们看到的亮面比例随之变化。」只输出两行，每行写镜头编号、具体画面和对应的旁白，可直接交给视频模型拍摄。",
+        "为 8 秒的儿童科普短片「为什么月亮会变形？」写两镜分镜，直接交给视频模型。参考上游资料。第一镜是暗色桌面上的单一固定光源照射一颗哑光白球，从侧面看到半明半暗的球面。第二镜在同一场景绕球缓慢移动，保持灯和球静止、光向一致，让亮面比例自然变化。两镜各写时长、景别、运镜和对应的普通话旁白。旁白依次逐字使用「太阳总是照亮月球的一半。」「月球绕地球转，我们看到的亮面就变了。」全片只用这一位旁白，无背景音乐、字幕或屏幕文字。只输出两行可拍摄的中文分镜。",
         false,
-        "{\"max_output_tokens\":512,\"reasoning\":{\"effort\":\"low\"}}"
+        "{\"max_output_tokens\":2048,\"reasoning\":{\"effort\":\"medium\"}}"
       ]
     },
     {
@@ -709,7 +709,7 @@
     },
     {
       "id": 16,
-      "type": "QiniuSeedanceTextToVideo",
+      "type": "QiniuMagiTextToVideo",
       "pos": [
         3210,
         420
@@ -751,20 +751,19 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "QiniuSeedanceTextToVideo"
+        "Node name for S&R": "QiniuMagiTextToVideo"
       },
       "widgets_values": [
-        "bytedance/doubao-seedance-2-0-mini-260615",
+        "sandai/magi-2",
         "",
         8,
-        "480p",
         "16:9",
-        "enabled",
-        "{}",
+        true,
+        "{\"enhance_prompt\":false}",
         5,
         1800
       ],
-      "title": "根据分镜生成视频 · Seedance Mini"
+      "title": "根据分镜生成视频 · MAGI-2 · 1080p"
     },
     {
       "id": 17,
@@ -798,7 +797,7 @@
         "Node name for S&R": "SaveVideo"
       },
       "widgets_values": [
-        "video/Qiniu-Moon-Phases",
+        "video/Qiniu-Moon-Phases-MAGI2",
         "auto",
         "auto"
       ],

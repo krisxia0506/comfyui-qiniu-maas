@@ -198,6 +198,25 @@
       "5": {"name": "请求 ID"}
     }
   },
+  "QiniuMagiTextToVideo": {
+    "display_name": "七牛 MAGI-2 文生视频",
+    "description": "用 MAGI-2 将分镜生成 1080p 视频，可同时生成对白、音效和环境声。",
+    "inputs": {
+      "model": {"name": "模型"},
+      "prompt": {"name": "分镜提示词"},
+      "duration": {"name": "时长（秒）"},
+      "aspect_ratio": {"name": "宽高比"},
+      "generate_audio": {"name": "生成声音"},
+      "options_json": {"name": "原生参数 JSON"},
+      "poll_interval": {"name": "轮询间隔（秒）"},
+      "timeout": {"name": "超时时间（秒）"}
+    },
+    "outputs": {
+      "0": {"name": "视频"},
+      "1": {"name": "任务 ID"},
+      "2": {"name": "元数据 JSON"}
+    }
+  },
   "QiniuSeedanceTextToVideo": {
     "display_name": "七牛 Seedance 文生视频",
     "description": "通过 Seedance 根据提示词生成视频，返回成片及任务 ID。",

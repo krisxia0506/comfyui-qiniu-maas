@@ -8,9 +8,9 @@ from urllib.parse import urlsplit
 
 from ..qiniu_maas.client import QiniuClient
 from ..qiniu_maas.options import parse_object
-from ..qiniu_maas.video import media_urls, minimax_request, resume_hint, seedance_request
+from ..qiniu_maas.video import magi_text_request, media_urls, minimax_request, resume_hint, seedance_request
 from ..qiniu_maas.video import submit_video, video_status, wait_video
-from ..qiniu_maas.video_routes import MINIMAX_MODELS, SEEDANCE, SEEDANCE_MODELS, VIDEO_ROUTES
+from ..qiniu_maas.video_routes import MAGI, MAGI_MODEL, MINIMAX_MODELS, SEEDANCE, SEEDANCE_MODELS, VIDEO_ROUTES
 
 
 _CATEGORY = "Qiniu Cloud/Video"
@@ -83,6 +83,12 @@ def _wait_and_load(client, task_id, family, interval, timeout, result_index=0):
             Path(filename).unlink(missing_ok=True)
 
 
+def _submit_and_load(path, body, poll_interval, timeout):
+    client = QiniuClient.from_env()
+    task_id, family, _ = submit_video(client, path, body)
+    return _wait_and_load(client, task_id, family, poll_interval, timeout)
+
+
 class _Generation:
     CATEGORY = _CATEGORY
     RETURN_TYPES = ("VIDEO", "STRING", "STRING")
@@ -141,9 +147,30 @@ class _Generation:
         else:
             path, body = minimax_request(model, self.MODE, prompt, options,
                                         prompt_expansion_mode=prompt_expansion_mode, **common)
-        client = QiniuClient.from_env()
-        task_id, family, _ = submit_video(client, path, body)
-        return _wait_and_load(client, task_id, family, poll_interval, timeout)
+        return _submit_and_load(path, body, poll_interval, timeout)
+
+
+class QiniuMagiTextToVideo(_Generation):
+    DESCRIPTION = "Generate a 1080p video with optional native audio using MAGI-2."
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "model": ([MAGI_MODEL],),
+                "prompt": ("STRING", {"default": "", "multiline": True, "dynamicPrompts": False}),
+                "duration": ("INT", {"default": 8, "min": 4, "max": 30}),
+                "aspect_ratio": (_RATIOS, {"default": "16:9"}),
+                "generate_audio": ("BOOLEAN", {"default": True}),
+            },
+            "optional": {"options_json": _JSON, **_poll_inputs()},
+        }
+
+    def generate(self, model, prompt, duration, aspect_ratio, generate_audio,
+                 options_json="{}", poll_interval=5, timeout=1800):
+        body = magi_text_request(model, prompt, duration, aspect_ratio, generate_audio,
+                                 parse_object(options_json, "options_json"))
+        return _submit_and_load(MAGI, body, poll_interval, timeout)
 
 
 class QiniuSeedanceTextToVideo(_Generation):
@@ -240,10 +267,11 @@ class QiniuVideoResult:
 NODE_CLASS_MAPPINGS = {cls.__name__: cls for cls in (
     QiniuSeedanceTextToVideo, QiniuSeedanceFirstLastFrameToVideo, QiniuSeedanceReferenceToVideo,
     QiniuMiniMaxTextToVideo, QiniuMiniMaxFirstLastFrameToVideo, QiniuMiniMaxReferenceToVideo,
-    QiniuVideoSubmit, QiniuVideoTaskStatus, QiniuVideoResult,
+    QiniuMagiTextToVideo, QiniuVideoSubmit, QiniuVideoTaskStatus, QiniuVideoResult,
 )}
 
 NODE_DISPLAY_NAME_MAPPINGS = {
+    "QiniuMagiTextToVideo": "Qiniu MAGI-2 Text to Video",
     "QiniuSeedanceTextToVideo": "Qiniu Seedance Text to Video",
     "QiniuSeedanceFirstLastFrameToVideo": "Qiniu Seedance First-Last-Frame to Video",
     "QiniuSeedanceReferenceToVideo": "Qiniu Seedance Reference to Video",

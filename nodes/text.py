@@ -71,7 +71,7 @@ class _TextNode:
 
 
 class QiniuChat(_TextNode):
-    DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash"
+    DEFAULT_MODEL = "stepfun/step-5"
 
     @classmethod
     def protocol_inputs(cls):
@@ -85,7 +85,7 @@ class QiniuChat(_TextNode):
 
 
 class QiniuMessages(_TextNode):
-    DEFAULT_MODEL = "claude-sonnet-4-6"
+    DEFAULT_MODEL = "claude-fable-5-2"
 
     @classmethod
     def protocol_inputs(cls):
@@ -113,7 +113,7 @@ class QiniuMessages(_TextNode):
 
 
 class QiniuResponses(_TextNode):
-    DEFAULT_MODEL = "openai/gpt-5.4-nano"
+    DEFAULT_MODEL = "openai/gpt-6.2-astra"
 
     @classmethod
     def protocol_inputs(cls):
@@ -132,7 +132,7 @@ class QiniuResponses(_TextNode):
 
 
 class QiniuGeminiGenerateContent(_TextNode):
-    DEFAULT_MODEL = "gemini-3.5-flash-lite"
+    DEFAULT_MODEL = "gemini-3.8-flash"
 
     @classmethod
     def protocol_inputs(cls):

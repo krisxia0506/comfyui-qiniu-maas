@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 SEEDANCE = "/v3/contents/generations/tasks"
 MAGI = "/api/v3/contents/generations/tasks"
+MAGI_MODEL = "sandai/magi-2"
 OPENAI_VIDEO = "/v1/videos"
 REMIX = "/v1/videos/{id}/remix"
 DASHSCOPE = "/dashscope/api/v1/services/aigc/video-generation/video-synthesis"

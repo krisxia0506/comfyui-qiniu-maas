@@ -1,6 +1,6 @@
 {
   "id": "f33e0b98-c29f-5fcd-a7e1-340ac2cbb0f8",
-  "revision": 0,
+  "revision": 1,
   "last_node_id": 2,
   "last_link_id": 1,
   "nodes": [
@@ -53,7 +53,7 @@
         "Node name for S&R": "QiniuChat"
       },
       "widgets_values": [
-        "deepseek/deepseek-v4.1-flash",
+        "stepfun/step-5",
         "为一条四秒钟的短片写一句分镜描述。画面是一艘纸船经过拱桥，请写出镜头运动，用中文回答。",
         "/bypass/openai/v1/chat/completions",
         "",
