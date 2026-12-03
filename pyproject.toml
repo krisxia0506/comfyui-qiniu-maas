@@ -9,6 +9,7 @@ dependencies = ["requests>=2.31,<3", "urllib3>=2,<3"]
 Repository = "https://github.com/krisxia0506/comfyui-qiniu-maas"
 
 [tool.comfy]
+PublisherId = "krisxia0506"
 DisplayName = "Qiniu Cloud MaaS"
 
 [tool.pytest.ini_options]

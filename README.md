@@ -4,14 +4,14 @@
 
 ## 安装
 
-在 ComfyUI 的安装目录执行以下命令，使用运行 ComfyUI 的同一个 Python 环境。
+在 **ComfyUI Manager** 的自定义节点列表搜索 `qiniu-maas`，选择发布者 `krisxia0506` 的 **Qiniu Cloud MaaS** 并安装。[Comfy Registry 节点页](https://registry.comfy.org/nodes/qiniu-maas)
+
+从源码安装时，在 ComfyUI 的安装目录执行以下命令，使用运行 ComfyUI 的同一个 Python 环境。
 
 ```sh
 git clone https://github.com/krisxia0506/comfyui-qiniu-maas.git custom_nodes/comfyui-qiniu-maas
 python -m pip install -r custom_nodes/comfyui-qiniu-maas/requirements.txt
 ```
-
-首次开发版对应本仓库的 [接入 PR](https://github.com/krisxia0506/comfyui-qiniu-maas/pull/1)。如默认分支尚未包含节点，在克隆后执行 `git -C custom_nodes/comfyui-qiniu-maas switch feat/qiniu-maas-nodes`，再安装依赖。
 
 在启动 ComfyUI 的终端或服务中设置 `QINIU_API_KEY`，重启 ComfyUI。工作流只保存模型与生成参数。服务进程持有的密钥用于该实例用户发起的调用。
 
