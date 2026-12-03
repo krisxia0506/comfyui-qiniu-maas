@@ -1,0 +1,16 @@
+[project]
+name = "qiniu-maas"
+version = "0.1.0"
+description = "Use Qiniu Cloud MaaS models in ComfyUI workflows."
+requires-python = ">=3.10"
+dependencies = ["requests>=2.31,<3", "urllib3>=2,<3"]
+
+[project.urls]
+Repository = "https://github.com/krisxia0506/comfyui-qiniu-maas"
+
+[tool.comfy]
+DisplayName = "Qiniu Cloud MaaS"
+
+[tool.pytest.ini_options]
+addopts = "--confcutdir=tests"
+testpaths = ["tests"]

@@ -1,0 +1,10 @@
+{
+  "nodeCategories": {
+    "Qiniu Cloud": "七牛云",
+    "Text": "文本",
+    "Image": "图像",
+    "Video": "视频",
+    "Models": "模型",
+    "Tools": "工具"
+  }
+}
