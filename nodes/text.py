@@ -138,16 +138,8 @@ class QiniuGeminiGenerateContent(_TextNode):
     def protocol_inputs(cls):
         return {"api_version": (list(VERSIONS),)}
 
-    @classmethod
-    def INPUT_TYPES(cls):
-        inputs = super().INPUT_TYPES()
-        inputs["optional"]["file_id"] = ("STRING", {
-            "forceInput": True, "default": "", "tooltip": "Connect a ready file ID from Qiniu Gemini File Status",
-        })
-        return inputs
-
     def generate(self, model, prompt, api_version=VERSIONS[0], system_prompt="", stream=False,
-                 request_json="{}", image=None, file_id=""):
+                 request_json="{}", image=None):
         model_id = model.strip().removeprefix("models/")
         if any(segment in ("", ".", "..") for segment in model_id.split("/")) or any(c in model_id for c in "?#%\\"):
             raise ValueError("Enter a MaaS Gemini model ID")
@@ -157,44 +149,15 @@ class QiniuGeminiGenerateContent(_TextNode):
         body = parse_object(request_json, "request_json")
         if "contents" not in body:
             parts = prompt_content("vertex", prompt, image)
-            if file_id.strip():
-                if not prompt and image is None:
-                    parts = []
-                parts.append({"fileData": {"fileUri": file_id.strip()}})
             body["contents"] = [{"role": "user", "parts": parts}]
         if system_prompt:
             body.setdefault("systemInstruction", {"parts": [{"text": system_prompt}]})
         return _post("vertex", path, body, stream, params={"alt": "sse"} if stream else None)
 
 
-class QiniuGeminiInteractions(_TextNode):
-    DEFAULT_MODEL = "gemini-3.5-flash"
-
-    @classmethod
-    def protocol_inputs(cls):
-        return {
-            "api_version": (list(VERSIONS),),
-            "api_revision": ("STRING", {"default": "", "tooltip": "Optional Google Interactions Api-Revision header"}),
-            "previous_interaction_id": ("STRING", {"default": ""}),
-        }
-
-    def generate(self, model, prompt, api_version=VERSIONS[0], previous_interaction_id="",
-                 system_prompt="", stream=False, request_json="{}", image=None, api_revision=""):
-        version = _choose(api_version, VERSIONS)
-        body = {"model": model, "stream": stream, **parse_object(request_json, "request_json")}
-        if "input" not in body:
-            body["input"] = prompt_content("interactions", prompt, image)
-        if system_prompt:
-            body.setdefault("system_instruction", system_prompt)
-        if previous_interaction_id:
-            body.setdefault("previous_interaction_id", previous_interaction_id)
-        headers = {"Api-Revision": api_revision.strip()} if api_revision.strip() else None
-        return _post("interactions", f"/bypass/gemini/{version}/interactions", body, body["stream"], headers=headers)
-
-
 NODE_CLASS_MAPPINGS = {
     cls.__name__: cls for cls in (
-        QiniuChat, QiniuMessages, QiniuResponses, QiniuGeminiGenerateContent, QiniuGeminiInteractions
+        QiniuChat, QiniuMessages, QiniuResponses, QiniuGeminiGenerateContent
     )
 }
 
@@ -203,5 +166,4 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "QiniuMessages": "Qiniu Anthropic Messages",
     "QiniuResponses": "Qiniu OpenAI Responses",
     "QiniuGeminiGenerateContent": "Qiniu Gemini Generate Content",
-    "QiniuGeminiInteractions": "Qiniu Gemini Interactions",
 }

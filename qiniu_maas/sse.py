@@ -54,8 +54,3 @@ def iter_sse_records(response, chunk_size=16384):
             record["retry"] = value
     if lines:
         yield {"event": "message", **record, "data": "\n".join(lines)}
-
-
-def iter_sse(response, chunk_size=16384):
-    for event in iter_sse_records(response, chunk_size):
-        yield event["event"], event["data"]

@@ -4,10 +4,7 @@
     "Text": "文本",
     "Image": "图像",
     "Video": "视频",
-    "Audio": "音频",
     "Models": "模型",
-    "Files": "文件",
-    "Tools": "工具",
-    "Batch": "批量推理"
+    "Tools": "工具"
   }
 }

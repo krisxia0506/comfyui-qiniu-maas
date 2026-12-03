@@ -41,16 +41,6 @@ def _vertex_text(value):
     )
 
 
-def _interaction_text(value):
-    if "steps" in value:
-        return "".join(
-            _blocks_text(step.get("content"))
-            for step in value["steps"] or []
-            if step.get("type") == "model_output"
-        )
-    return _blocks_text(value.get("outputs"))
-
-
 def _final_text(protocol, value):
     if protocol == "chat":
         return _chat_text(value)
@@ -58,14 +48,12 @@ def _final_text(protocol, value):
         return _blocks_text(value.get("content"))
     if protocol == "responses":
         return _response_text(value)
-    if protocol == "vertex":
-        return _vertex_text(value)
-    return _interaction_text(value)
+    return _vertex_text(value)
 
 
 def _check_error(value, kind, request_id):
     error = value.get("error")
-    if not (error or kind in ("error", "response.failed", "interaction.failed") or value.get("status") == "failed"):
+    if not (error or kind in ("error", "response.failed") or value.get("status") == "failed"):
         return
     if isinstance(error, dict):
         code = error.get("code") or error.get("type")
@@ -93,13 +81,13 @@ def _stream_result(protocol, response, request_id):
         if not isinstance(value, dict):
             _check_error({}, event.get("event"), request_id)
             continue
-        kind = value.get("type") or value.get("event_type") or event.get("event")
-        envelope = value.get("response") or value.get("message") or value.get("interaction")
+        kind = value.get("type") or event.get("event")
+        envelope = value.get("response") or value.get("message")
         if not isinstance(envelope, dict):
             envelope = {}
         _check_error(envelope, None, request_id)
         _check_error(value, kind, request_id)
-        response_id = response_id or envelope.get("id") or value.get("id") or value.get("responseId") or value.get("interaction_id") or ""
+        response_id = response_id or envelope.get("id") or value.get("id") or value.get("responseId") or ""
         delta = value.get("delta") or {}
         if protocol == "chat":
             fragments.append(_chat_text(value))
@@ -123,13 +111,6 @@ def _stream_result(protocol, response, request_id):
             fragments.append(_vertex_text(value))
             finished |= bool(_first(value.get("candidates")).get("finishReason") or
                              (value.get("promptFeedback") or {}).get("blockReason"))
-        else:
-            if kind in ("step.delta", "content.delta") and delta.get("type") == "text":
-                fragments.append(delta["text"])
-            if kind == "interaction.completed":
-                final_text = _interaction_text(envelope)
-                finished = True
-                break
     if not finished:
         raise RuntimeError(f"MaaS text stream ended before completion (request ID {request_id or 'unknown'})")
     return final_text or "".join(fragments), json.dumps(events, ensure_ascii=False), response_id

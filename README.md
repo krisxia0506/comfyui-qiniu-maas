@@ -28,12 +28,11 @@ python -m pip install -r custom_nodes/comfyui-qiniu-maas/requirements.txt
 
 | 菜单 | 常用节点和接线 |
 | --- | --- |
-| Text | **Qiniu Chat Completions**、**Qiniu Anthropic Messages**、**Qiniu OpenAI Responses** 使用各自的 Bypass 协议；接 **Preview as Text** 查看回答。另有 Gemini 原生生成、Interactions 和结构化决策。 |
-| Image | **Qiniu OpenAI Image Generation** 生成图片；把 `images` 接到 **Qiniu OpenAI Image Edit** 的 `image`，再接 **Preview Image**。也有 Seedream、Gemini、FAL 队列和 OCR。 |
+| Text | **Qiniu Chat Completions**、**Qiniu Anthropic Messages**、**Qiniu OpenAI Responses** 使用各自的 Bypass 协议；接 **Preview as Text** 查看回答。另有 Gemini Generate Content 和结构化决策。 |
+| Image | **Qiniu OpenAI Image Generation** 生成图片；把 `images` 接到 **Qiniu OpenAI Image Edit** 的 `image`，再接 **Preview Image**。也可使用 Seedream、Gemini 或 FAL 图像任务队列。 |
 | Video | **Qiniu Seedance** 和 **Qiniu MiniMax** 各有文生视频、首尾帧和参考素材三个节点。选择家族内的具体模型，输出 `VIDEO` 接 **Save Video**。 |
-| Audio | 语音合成输出原生 `AUDIO`。**Qiniu Audio Transcription** 可直接接 **Load Audio**，支持文件、JSON 和流式识别。 |
-| Batch | 提交 JSONL 批量推理并按 ID 查询进度和结果，支持大陆入口。 |
-| Files、Tools、Models | Gemini 文件导入与就绪查询，网页搜索与抓取，模型和音色发现。 |
+| Tools | **Qiniu Web Search** 检索资料，**Qiniu Web Fetch** 获取网页正文，可将结果接入文本节点。 |
+| Models | **Qiniu List Models** 查询接入点可见的模型 ID。 |
 
 画布上可直接调整常用参数。各协议的 `request_json` 或 `options_json` 接受原生字段，支持嵌套数组、工具定义、多轮上下文和模型新增的选项。字段覆盖顺序、请求头和返回值见各模态文档。MiniMax 视频的输入素材需要供应商可读取的 HTTP(S) 地址。Seedance 原生首尾帧节点可直接连接本地 `IMAGE`。
 
@@ -50,6 +49,6 @@ python -m pip install -r custom_nodes/comfyui-qiniu-maas/requirements.txt
 
 ## 接口与开发
 
-覆盖表记录各路由的参数入口、模型限制、验证方式和已知差异。[接口覆盖](docs/coverage.md) · [文本](docs/text.md) · [图像](docs/image.md) · [视频](docs/video.md) · [音频](docs/audio.md) · [文件与工具](docs/tools.md) · [批量推理](docs/batch.md)
+覆盖表记录各路由的参数入口、模型限制、验证方式和已知差异。[接口覆盖](docs/coverage.md) · [文本](docs/text.md) · [图像](docs/image.md) · [视频](docs/video.md) · [网页工具](docs/tools.md)
 
 `nodes/` 定义画布接口，`qiniu_maas/` 维护传输、媒体转换以及供应商响应解析，`locales/zh/` 提供中文翻译。开发环境使用 `python -m pytest -q` 运行离线测试；测试使用模拟网关和真实媒体张量，无需 API Key。

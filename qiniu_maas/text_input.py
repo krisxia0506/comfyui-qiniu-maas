@@ -23,9 +23,7 @@ def prompt_content(protocol, prompt, image):
             block = {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": data}}
         elif protocol == "responses":
             block = {"type": "input_image", "image_url": "data:image/png;base64," + data}
-        elif protocol == "vertex":
-            block = {"inlineData": {"mimeType": "image/png", "data": data}}
         else:
-            block = {"type": "image", "mime_type": "image/png", "data": data}
+            block = {"inlineData": {"mimeType": "image/png", "data": data}}
         parts.append(block)
     return parts

@@ -131,8 +131,9 @@ def test_canvas_workflow_widgets_match_registered_order_and_typed_links(filename
 
 
 def test_canvas_examples_have_distinct_graph_ids():
-    assert {p.stem for p in FOLDER.glob("*.json")} == set(EXAMPLES)
-    assert len({json.loads(f.read_text())["id"] for f in FOLDER.glob("*.json")}) == len(EXAMPLES)
+    files = list(FOLDER.glob("*.json"))
+    assert set(EXAMPLES) <= {p.stem for p in files}
+    assert len({json.loads(f.read_text())["id"] for f in files}) == len(files)
 
 
 def test_zh_translates_all_registered_nodes_inputs_outputs_and_categories(registered):
@@ -140,9 +141,7 @@ def test_zh_translates_all_registered_nodes_inputs_outputs_and_categories(regist
     defs = json.loads((folder / "nodeDefs.json").read_text())
     categories = json.loads((folder / "main.json").read_text())["nodeCategories"]
     assert set(defs) == set(registered)
-    assert categories["Batch"] == "批量推理"
-    for node_id in ("QiniuBatchSubmit", "QiniuBatchStatus", "QiniuBatchList"):
-        assert registered[node_id].CATEGORY == "Qiniu Cloud/Batch" and "批量" in defs[node_id]["display_name"]
+    assert set(categories) == {part for cls in registered.values() for part in cls.CATEGORY.split("/")}
     for node_id, cls in registered.items():
         item = defs[node_id]
         assert "七牛" in item["display_name"] and item["description"]

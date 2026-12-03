@@ -38,7 +38,7 @@ def event(data, name=None):
 
 def test_text_nodes_have_stable_ids_and_bypass_chat_default():
     assert set(nodes.NODE_CLASS_MAPPINGS) == set(nodes.NODE_DISPLAY_NAME_MAPPINGS) == {
-        "QiniuChat", "QiniuMessages", "QiniuResponses", "QiniuGeminiGenerateContent", "QiniuGeminiInteractions",
+        "QiniuChat", "QiniuMessages", "QiniuResponses", "QiniuGeminiGenerateContent",
     }
     for cls in nodes.NODE_CLASS_MAPPINGS.values():
         assert cls.CATEGORY == "Qiniu Cloud/Text"
@@ -203,41 +203,11 @@ def test_vertex_uses_path_mode_and_native_parts(stream, send):
     assert (json.loads(raw)[0]["data"] if stream else json.loads(raw)) == result
 
 
-def test_interactions_step_text_and_previous_id(send):
-    result = {"id": "interaction-2", "steps": [
-        {"type": "thought", "summary": [{"type": "text", "text": "omit"}]},
-        {"type": "model_output", "content": [{"type": "text", "text": "answer"}]},
-    ]}
-    send.return_value = response(result)
-    text, raw, rid, _ = nodes.QiniuGeminiInteractions().generate(
-        "gemini", "question", api_version="v1beta", previous_interaction_id="interaction-1",
-        system_prompt="system", api_revision="2026-05-20", request_json='{"store":false,"tools":[{"type":"google_search"}]}',
-    )
-    assert send.call_args.args == ("POST", "/bypass/gemini/v1beta/interactions")
-    assert send.call_args.kwargs["headers"] == {"Api-Revision": "2026-05-20"}
-    assert send.call_args.kwargs["json"] == {
-        "model": "gemini", "stream": False, "input": "question", "previous_interaction_id": "interaction-1",
-        "system_instruction": "system", "store": False, "tools": [{"type": "google_search"}],
-    }
-    assert (text, json.loads(raw), rid) == ("answer", result, "interaction-2")
-
-
-def test_interactions_stream_supports_steps_and_usage():
-    frames = [{"event_type": "interaction.created", "interaction": {"id": "i1"}},
-              {"event_type": "step.delta", "delta": {"type": "thought_summary", "text": "omit"}},
-              {"event_type": "step.delta", "delta": {"type": "text", "text": "yes"}},
-              {"event_type": "interaction.completed", "interaction": {"usage": {"total_tokens": 3}}}]
-    result = read_text_response("interactions", response("".join(event(x) for x in frames), event_stream=True), True)
-    assert (result[0], result[2]) == ("yes", "i1")
-    assert [record["data"] for record in json.loads(result[1])] == frames
-
-
 @pytest.mark.parametrize("cls,content_path,data_path", [
     (nodes.QiniuChat, ("messages", 0, "content"), ("image_url", "url")),
     (nodes.QiniuMessages, ("messages", 0, "content"), ("source", "data")),
     (nodes.QiniuResponses, ("input", 0, "content"), ("image_url",)),
     (nodes.QiniuGeminiGenerateContent, ("contents", 0, "parts"), ("inlineData", "data")),
-    (nodes.QiniuGeminiInteractions, ("input",), ("data",)),
 ])
 def test_image_batch_encodes_every_frame_for_the_native_protocol(cls, content_path, data_path, send):
     import torch
@@ -271,25 +241,6 @@ def test_explicit_messages_take_precedence_over_image_and_prompt(send):
     assert send.call_args.kwargs["json"]["messages"] == native_messages
 
 
-def test_vertex_qfile_appends_to_user_parts_and_native_contents_still_win(send):
-    import torch
-
-    send.return_value = response({})
-    node = nodes.QiniuGeminiGenerateContent()
-    node.generate("gemini", "describe", image=torch.zeros(1, 2, 2, 3), file_id="qfile-example")
-    parts = send.call_args.kwargs["json"]["contents"][0]["parts"]
-    assert [next(iter(part)) for part in parts] == ["text", "inlineData", "fileData"]
-    assert parts[-1] == {"fileData": {"fileUri": "qfile-example"}}
-    send.return_value = response({})
-    node.generate("gemini", "", file_id="qfile-example")
-    assert send.call_args.kwargs["json"]["contents"][0]["parts"] == [parts[-1]]
-    send.return_value = response({})
-    native = [{"role": "user", "parts": [{"text": "native"}]}]
-    node.generate("gemini", "", file_id="qfile-ignored", request_json=json.dumps({"contents": native}))
-    assert send.call_args.kwargs["json"]["contents"] == native
-    assert node.INPUT_TYPES()["optional"]["file_id"][1]["forceInput"]
-
-
 @pytest.mark.parametrize("kind,record,error", [
     ("chat", {"choices": [{"delta": {"content": "partial"}}]}, "ended before completion"),
     ("messages", {"type": "error", "error": {"type": "overloaded_error", "message": "busy"}}, "overloaded_error"),
@@ -308,7 +259,6 @@ def test_partial_and_failed_streams_are_not_reported_as_success(kind, record, er
     ("messages", [{"type": "message_stop"}]),
     ("responses", [{"type": "response.completed", "response": {"id": "r"}}]),
     ("responses", [{"type": "response.incomplete", "response": {"id": "r", "incomplete_details": {"reason": "max_output_tokens"}}}]),
-    ("interactions", [{"event_type": "interaction.completed", "interaction": {"id": "i"}}]),
 ])
 def test_terminal_event_closes_keepalive_connections_without_waiting_for_eof(protocol, frames):
     result = response("", event_stream=True)
