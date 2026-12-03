@@ -152,7 +152,7 @@
       "type": "ImageFromBatch",
       "pos": [
         795,
-        220
+        345
       ],
       "size": [
         240,
@@ -192,7 +192,7 @@
       "type": "ImageFromBatch",
       "pos": [
         795,
-        475
+        560
       ],
       "size": [
         240,

@@ -23,14 +23,19 @@
 
 ComfyUI 的 OpenRouter 把文本和图像各归到一个入口；ByteDance Seedance 和 MiniMax H3 将文生、首尾帧和参考生成分别列出。七牛包在自有 `Qiniu Cloud` 菜单下使用同样的操作名称，视频家族的不同版本共用一个节点。显示名和中文翻译可以更新，工作流保存的类名独立维护。[ComfyUI OpenRouter](https://github.com/Comfy-Org/ComfyUI/blob/v0.47.0/comfy_api_nodes/nodes_openrouter.py) · [ComfyUI ByteDance](https://github.com/Comfy-Org/ComfyUI/blob/v0.47.0/comfy_api_nodes/nodes_bytedance.py) · [ComfyUI MiniMax](https://github.com/Comfy-Org/ComfyUI/blob/v0.47.0/comfy_api_nodes/nodes_minimax.py)
 
-## 运行验证
+## 工作流实测
 
-在 ComfyUI 0.47.0、Python 3.12、CPU 模式下，通过画布执行队列调用真实 MaaS，并从 ComfyUI 的输出目录取回文件解码。以下结果来自 2026-12-03 的测试。
+2026-12-03 在 Linux、ComfyUI 0.47.0、Python 3.12 和 CPU 模式下，使用海外接入点 `https://api.modelink.ai` 运行以下六个模板。ComfyUI 前端将画布编译为执行图，服务端队列调用真实 MaaS。执行记录覆盖 23 个七牛节点。图像均已取回并解码，视频均已读取到最后一帧。
 
-| 工作流 | 测得结果 |
-| --- | --- |
-| Bypass Chat、Messages、Responses | v1 Chat 的 `deepseek/deepseek-v4.1-flash`、Anthropic Messages 的 `anthropic/claude-haiku-5.5`、OpenAI Responses 的 `openai/gpt-5.4-nano` 均输出 `OK`。v1beta 原生 Chat 也已用流式响应验证。 |
-| Gemini Generate Content | `gemini-3.5-flash-lite` 从流式 Vertex 响应取得文本。 |
-| GPT Image 2 生成与编辑 | 生成一张红色木球图，再通过原生编辑端点改为黄色。两个 PNG 均为 1024 × 1024。 |
-| Seedance 2.0 Mini | 文生视频为 864 × 496，读取 ComfyUI 图片的首帧生视频为 640 × 640。两段均为 H.264，4.04 秒。 |
-| MiniMax 视频 | H3 Max 文生视频为 832 × 480、5.17 秒；H3 从公网首帧生成 768 × 768、4.46 秒的视频，两段均为 H.264。 |
+| 工作流 | 七牛节点数 | 实际输出 |
+| --- | ---: | --- |
+| [月相科普分镜](../example_workflows/qiniu-suite-text-storyboard.json) | 8 | 实际列出 8 个模型 ID，取得 NASA 原文标题《What Are the Moon’s Phases?》。四个文本协议均返回文本，决策评分为 0.92，最终输出两镜画面和旁白。 |
+| [商品主图与改色](../example_workflows/qiniu-suite-image-product.json) | 3 | OpenAI 生成蓝釉杯并改为陶土色，Gemini 将改色后的杯子放入咖啡馆。三张 PNG 均为 1024 × 1024。 |
+| [翠鸟插画与封面](../example_workflows/qiniu-suite-image-editorial.json) | 3 | 通过队列的任务 ID 和结果路由取回 1024 × 1024 的插画，再由 Seedream 输出 2048 × 2048 的封面。 |
+| [Seedance 三种生成方式](../example_workflows/qiniu-suite-video-seedance.json) | 3 | 文生视频的首、尾帧进入后续视频节点，三个分支均保存 H.264 成片。分辨率为 864 × 496，时长为 4.1 秒。 |
+| [MiniMax 三种生成方式](../example_workflows/qiniu-suite-video-minimax.json) | 3 | H3 使用文字、首尾帧、参考图各生成一段 H.264 视频。分辨率为 1344 × 768、768 × 1056，时长为 4.46 秒。 |
+| [视频任务生命周期](../example_workflows/qiniu-suite-video-tasks.json) | 3 | 提交、状态查询和结果节点共用同一任务 ID。最终取回 864 × 496 的 H.264 视频，时长为 4.1 秒。 |
+
+使用已有视频任务编号再次查询并下载，两个文件解码后的逐帧 SHA-256 一致。
+
+离线回归会检查节点注册表与模板覆盖是否一致，校验输入类型、连线和输出。实测使用模板中指定的模型及参数，其它型号的可用性取决于接入点和账号授权。
