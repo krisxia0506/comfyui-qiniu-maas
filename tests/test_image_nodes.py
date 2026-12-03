@@ -144,8 +144,9 @@ def test_gemini_vertex_and_compatible_use_separate_protocols(client):
     node = nodes.QiniuGeminiImage()
     wire = torch.zeros(2, 2, 3, 3)
     options = {"generationConfig": {"imageConfig": {"aspectRatio": "3:2"}}, "tools": [{"googleSearch": {}}]}
-    result = node.run("gemini-test", "change", image=wire, options_json=json.dumps(options))
-    body = assert_path(client, "/bypass/vertex/v1/models/gemini-test:generateContent")["json"]
+    default_model = node.INPUT_TYPES()["required"]["model"][1]["default"]
+    result = node.run(default_model, "change", image=wire, options_json=json.dumps(options))
+    body = assert_path(client, "/bypass/vertex/v1/models/google/gemini-3.1-flash-image:generateContent")["json"]
     assert body["generationConfig"]["responseModalities"] == ["TEXT", "IMAGE"]
     assert body["generationConfig"]["imageConfig"] == {"aspectRatio": "3:2"}
     assert len(body["contents"][0]["parts"]) == 3

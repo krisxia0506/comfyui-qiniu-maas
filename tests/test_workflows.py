@@ -17,11 +17,18 @@ EXAMPLES = {
     "qiniu-seedance-mini-text-to-video": ("QiniuSeedanceTextToVideo", "bytedance/doubao-seedance-2-0-mini-260615"),
     "qiniu-minimax-h3-text-to-video": ("QiniuMiniMaxTextToVideo", "minimax/h3"),
 }
-# Standard output nodes in ComfyUI 0.47.0. SaveVideo uses auto format and its nested auto codec.
+# Built-in nodes used by the templates in ComfyUI 0.47.0. SaveVideo serializes its nested codec.
 CORE = {
     "PreviewAny": ([("source", "*")], [("STRING", "STRING")], []),
     "PreviewImage": ([("images", "IMAGE")], [("images", "IMAGE")], []),
     "SaveVideo": ([("video", "VIDEO")], [("video", "VIDEO")], ["filename_prefix", "format", "format.codec"]),
+    "SaveImage": ([("images", "IMAGE")], [("images", "IMAGE")], ["filename_prefix"]),
+    "StringConcatenate": ([], [("STRING", "STRING")], ["string_a", "string_b", "delimiter"]),
+    "StringSubstring": ([], [("STRING", "STRING")], ["string", "start", "end"]),
+    "ImageFromBatch": ([("image", "IMAGE")], [("IMAGE", "IMAGE")], ["batch_index", "length"]),
+    "GetVideoComponents": ([("video", "VIDEO")], [
+        ("images", "IMAGE"), ("audio", "AUDIO"), ("fps", "FLOAT"), ("bit_depth", "COMBO"), ("color_space", "COMBO"),
+    ], []),
 }
 
 
@@ -74,7 +81,20 @@ def prompt_from_canvas(graph, registered):
     for number, node in nodes.items():
         assert node["mode"] == 0
         inputs, outputs, widgets = serialized_ports(node, registered)
-        assert [(slot["name"], slot["type"]) for slot in node["inputs"]] == inputs
+        slots = node["inputs"]
+        assert len({slot["name"] for slot in slots}) == len(slots)
+        assert [(s["name"], s["type"]) for s in slots if "widget" not in s] == inputs
+        for slot in slots:
+            if "widget" in slot:
+                name = slot["name"]
+                assert slot["widget"]["name"] == name and name in widgets
+                if node["type"] in registered:
+                    definition = registered[node["type"]].INPUT_TYPES()
+                    field = {**definition["required"], **definition.get("optional", {})}[name][0]
+                    assert slot["type"] == ("COMBO" if isinstance(field, list) else field)
+                else:
+                    widget_type = {str: "STRING", int: "INT", bool: "BOOLEAN", float: "FLOAT"}
+                    assert slot["type"] == widget_type[type(widgets[name])]
         assert [(slot["name"], slot["type"]) for slot in node["outputs"]] == outputs
         prompt[number] = {"class_type": node["type"], "inputs": widgets}
     links = {link[0]: link for link in graph["links"]}
@@ -101,6 +121,31 @@ def prompt_from_canvas(graph, registered):
             inspect.signature(getattr(cls(), cls.FUNCTION)).bind(**args)
             assert any(output["links"] for output in node["outputs"])
     return prompt
+
+
+SUITE = sorted(FOLDER.glob("qiniu-suite-*.json"))
+
+
+@pytest.mark.parametrize("path", SUITE, ids=lambda path: path.stem)
+def test_suite_can_execute_every_node_from_an_output(path, registered):
+    graph = json.loads(path.read_text())
+    assert graph["version"] == 0.4
+    prompt = prompt_from_canvas(graph, registered)
+    pending = [n for n, spec in prompt.items()
+               if spec["class_type"] in {"PreviewAny", "PreviewImage", "SaveImage", "SaveVideo"}]
+    reached = set()
+    while pending:
+        node_id = pending.pop()
+        if node_id in reached:
+            continue
+        reached.add(node_id)
+        pending.extend(int(value[0]) for value in prompt[node_id]["inputs"].values() if isinstance(value, list))
+    assert reached == set(prompt)
+
+
+def test_suite_covers_the_entire_plugin(registered):
+    used = {node["type"] for path in SUITE for node in json.loads(path.read_text())["nodes"]}
+    assert used - CORE.keys() == registered.keys()
 
 
 @pytest.mark.parametrize("filename", EXAMPLES)

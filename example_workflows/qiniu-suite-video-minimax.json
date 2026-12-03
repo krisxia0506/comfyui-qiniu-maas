@@ -1,0 +1,308 @@
+{
+  "id": "4567e79b-8023-5a70-a734-a6fb7fbbe5b4",
+  "revision": 0,
+  "last_node_id": 6,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "QiniuMiniMaxTextToVideo",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        440,
+        470
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "task_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "metadata_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QiniuMiniMaxTextToVideo"
+      },
+      "widgets_values": [
+        "minimax/h3",
+        "窗边一只淡蓝色玻璃花瓶，一支白色花朵随风轻摆。午后的柔光在墙上缓慢移动，固定机位。",
+        4,
+        "768P",
+        "16:9",
+        "",
+        "{}",
+        5,
+        1800
+      ]
+    },
+    {
+      "id": 2,
+      "type": "SaveVideo",
+      "pos": [
+        535,
+        0
+      ],
+      "size": [
+        380,
+        355
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "video/Qiniu-MiniMax-Text",
+        "auto",
+        "auto"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "QiniuMiniMaxFirstLastFrameToVideo",
+      "pos": [
+        1030,
+        0
+      ],
+      "size": [
+        440,
+        490
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "task_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "metadata_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QiniuMiniMaxFirstLastFrameToVideo"
+      },
+      "widgets_values": [
+        "minimax/h3",
+        "镜头平稳地从第一张照片过渡到最后一张照片。人物自然地变化表情，保持原有发型、衣着和背景。",
+        "https://storage.googleapis.com/falserverless/example_inputs/veo31-flf2v-input-1.jpeg",
+        "https://storage.googleapis.com/falserverless/example_inputs/veo31-flf2v-input-2.jpeg",
+        4,
+        "768P",
+        "",
+        "{}",
+        5,
+        1800
+      ]
+    },
+    {
+      "id": 4,
+      "type": "SaveVideo",
+      "pos": [
+        1565,
+        0
+      ],
+      "size": [
+        380,
+        355
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "video/Qiniu-MiniMax-Frames",
+        "auto",
+        "auto"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "QiniuMiniMaxReferenceToVideo",
+      "pos": [
+        515,
+        595
+      ],
+      "size": [
+        440,
+        575
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "task_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "metadata_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QiniuMiniMaxReferenceToVideo"
+      },
+      "widgets_values": [
+        "minimax/h3",
+        "保持 Image 1 中人物的样貌、发型和衣着。拍摄一个稳定的中近景，人物先微微侧头，然后对镜头露出自然的微笑。",
+        "https://storage.googleapis.com/falserverless/example_inputs/veo31-flf2v-input-1.jpeg",
+        "",
+        "",
+        4,
+        "768P",
+        "16:9",
+        "",
+        "{}",
+        5,
+        1800
+      ]
+    },
+    {
+      "id": 6,
+      "type": "SaveVideo",
+      "pos": [
+        1050,
+        595
+      ],
+      "size": [
+        380,
+        355
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "video/Qiniu-MiniMax-Reference",
+        "auto",
+        "auto"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "VIDEO"
+    ],
+    [
+      2,
+      3,
+      0,
+      4,
+      0,
+      "VIDEO"
+    ],
+    [
+      3,
+      5,
+      0,
+      6,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.57,
+      "offset": [
+        95,
+        125
+      ]
+    }
+  },
+  "version": 0.4
+}

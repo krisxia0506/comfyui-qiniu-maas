@@ -38,14 +38,20 @@ python -m pip install -r custom_nodes/comfyui-qiniu-maas/requirements.txt
 
 ## 示例工作流
 
-将 JSON 下载后拖入画布，或在 ComfyUI 的模板库打开此节点包中的示例。点击运行会使用所配置账号的额度。
+在 ComfyUI 的模板库中搜索 `qiniu-suite`，或将下表中的 JSON 下载后拖入画布。六个工作流可独立运行，覆盖全部 23 个七牛节点。点击运行会使用服务端密钥对应账号的额度。无需事先上传素材，MiniMax 示例使用供应商可读取的公开图片。
 
-- [Bypass Chat → 预览文本](example_workflows/qiniu-text-chat.json)
-- [OpenAI Images 生成 → 编辑 → 对照预览](example_workflows/qiniu-image-generate-and-edit.json)
-- [Seedance Mini 文生视频 → 保存视频](example_workflows/qiniu-seedance-mini-text-to-video.json)
-- [MiniMax H3 文生视频 → 保存视频](example_workflows/qiniu-minimax-h3-text-to-video.json)
+| 工作流 | 七牛节点 | 运行后可查看的结果 |
+| --- | ---: | --- |
+| [月相科普分镜](example_workflows/qiniu-suite-text-storyboard.json) | 8 | 搜索与网页抓取提供资料；Chat、Gemini、Messages、结构化决策和 Responses 生成两镜分镜。旁边可查看模型列表、来源标题与决策评分。 |
+| [商品主图与改色](example_workflows/qiniu-suite-image-product.json) | 3 | OpenAI 生成杯子主图并改色，Gemini 将它放入咖啡馆场景，分别保存三张图。 |
+| [翠鸟插画与封面](example_workflows/qiniu-suite-image-editorial.json) | 3 | FAL 提交任务，结果节点取回插画，Seedream 依据插画重排封面。分别保存两张图。 |
+| [Seedance 三种生成方式](example_workflows/qiniu-suite-video-seedance.json) | 3 | 文字生成视频，从成片提取首尾帧，再做首尾帧和参考图生成，共保存三段视频。 |
+| [MiniMax 三种生成方式](example_workflows/qiniu-suite-video-minimax.json) | 3 | 使用 MiniMax H3 运行文本、首尾帧和参考素材三种输入，各保存一段视频。 |
+| [视频任务提交、查询与取回](example_workflows/qiniu-suite-video-tasks.json) | 3 | 一次提交，将同一任务编号接到状态查询和结果节点，预览状态并保存一段视频。 |
 
-![七牛 OpenAI 文生图和编辑节点在 ComfyUI 中生成红球，再将球改为黄色](docs/images/workflow.png)
+首次使用时也可从单一操作开始。[文本对话](example_workflows/qiniu-text-chat.json) · [图像生成与编辑](example_workflows/qiniu-image-generate-and-edit.json) · [Seedance 文生视频](example_workflows/qiniu-seedance-mini-text-to-video.json) · [MiniMax 文生视频](example_workflows/qiniu-minimax-h3-text-to-video.json)
+
+![OpenAI 生成的红球和编辑后的黄球在 ComfyUI 中对照显示](docs/images/workflow.png)
 
 ## 接口与开发
 

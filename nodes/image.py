@@ -160,7 +160,7 @@ class QiniuGeminiImage(_ImageNode):
     @classmethod
     def INPUT_TYPES(cls):
         return {
-            "required": {"model": ("STRING", {"default": "gemini-3.1-flash-image-preview"}), "prompt": PROMPT},
+            "required": {"model": ("STRING", {"default": "google/gemini-3.1-flash-image"}), "prompt": PROMPT},
             "optional": {
                 "protocol": ([VERTEX_BYPASS, CHAT_COMPATIBLE],), "image": ("IMAGE",),
                 "stream": ("BOOLEAN", {"default": False}), "options_json": JSON_INPUT,

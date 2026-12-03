@@ -1,0 +1,828 @@
+{
+  "id": "3f9b7055-5934-518b-a486-9364817a3da0",
+  "revision": 0,
+  "last_node_id": 15,
+  "last_link_id": 13,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "QiniuWebSearch",
+      "title": "搜索 NASA 月相资料",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        390,
+        205
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "results_json",
+          "type": "STRING",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "response_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QiniuWebSearch"
+      },
+      "widgets_values": [
+        "site:science.nasa.gov Moon phases sunlight illuminated half",
+        "/v1/tools/search",
+        "{\"count\":2,\"need_content\":false}"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "QiniuWebFetch",
+      "title": "读取 NASA Space Place 原文",
+      "pos": [
+        0,
+        415
+      ],
+      "size": [
+        390,
+        150
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "markdown",
+          "type": "STRING",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "title",
+          "type": "STRING",
+          "links": [
+            12
+          ]
+        },
+        {
+          "name": "response_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QiniuWebFetch"
+      },
+      "widgets_values": [
+        "https://spaceplace.nasa.gov/moon-phases/en/"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "StringSubstring",
+      "title": "截取网页正文前 6500 字符",
+      "pos": [
+        455,
+        415
+      ],
+      "size": [
+        390,
+        175
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "string",
+          "type": "STRING",
+          "link": 2,
+          "widget": {
+            "name": "string"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "StringSubstring"
+      },
+      "widgets_values": [
+        "",
+        0,
+        6500
+      ]
+    },
+    {
+      "id": 4,
+      "type": "QiniuChat",
+      "title": "从搜索结果提取事实 · DeepSeek",
+      "pos": [
+        455,
+        0
+      ],
+      "size": [
+        390,
+        345
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 1,
+          "widget": {
+            "name": "prompt"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "response_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "response_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "request_id",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QiniuChat"
+      },
+      "widgets_values": [
+        "deepseek/deepseek-v4.1-flash",
+        "",
+        "/bypass/openai/v1/chat/completions",
+        "你是儿童科普编辑。以下内容是网页搜索结果。只提取与月相和太阳光有关的两条可核实事实。中文，不超过80字。",
+        false,
+        "{\"max_tokens\":240,\"thinking\":{\"type\":\"disabled\"}}"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "QiniuGeminiGenerateContent",
+      "title": "从原文提取演示要点 · Gemini",
+      "pos": [
+        930,
+        415
+      ],
+      "size": [
+        390,
+        345
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 3,
+          "widget": {
+            "name": "prompt"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            5
+          ]
+        },
+        {
+          "name": "response_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "response_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "request_id",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QiniuGeminiGenerateContent"
+      },
+      "widgets_values": [
+        "gemini-3.5-flash-lite",
+        "",
+        "v1",
+        "阅读 NASA 月相网页。用中文写出月相成因和用灯光演示时需注意的一点，不超过两句。",
+        false,
+        "{\"generationConfig\":{\"maxOutputTokens\":512}}"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "StringConcatenate",
+      "title": "合并两份资料笔记",
+      "pos": [
+        1385,
+        165
+      ],
+      "size": [
+        390,
+        175
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "string_a",
+          "type": "STRING",
+          "link": 4,
+          "widget": {
+            "name": "string_a"
+          }
+        },
+        {
+          "name": "string_b",
+          "type": "STRING",
+          "link": 5,
+          "widget": {
+            "name": "string_b"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "StringConcatenate"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "\n\nNASA 原文笔记：\n"
+      ]
+    },
+    {
+      "id": 7,
+      "type": "QiniuMessages",
+      "title": "编写儿童科普提纲 · Claude",
+      "pos": [
+        1840,
+        165
+      ],
+      "size": [
+        390,
+        395
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 6,
+          "widget": {
+            "name": "prompt"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            7
+          ]
+        },
+        {
+          "name": "response_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "response_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "request_id",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QiniuMessages"
+      },
+      "widgets_values": [
+        "claude-sonnet-4-6",
+        "",
+        "2023-06-01",
+        260,
+        "",
+        "把两份资料笔记整理成可拍摄的儿童科普提纲，用两句中文交代光源和观看位置。",
+        false,
+        "{}"
+      ]
+    },
+    {
+      "id": 8,
+      "type": "QiniuDecision",
+      "title": "判断实物演示是否适用",
+      "pos": [
+        1840,
+        680
+      ],
+      "size": [
+        390,
+        300
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "response_json",
+          "type": "STRING",
+          "links": [
+            8,
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QiniuDecision"
+      },
+      "widgets_values": [
+        "/v1/systemone",
+        "{\"model\":\"typesafe/jev-1.14\",\"state\":\"制作儿童月相科普短片。桌面有手电筒和白球，光源固定，相机绕球移动。\",\"questions\":{\"needs_demo\":{\"type\":\"noul\",\"instructions\":\"这个方案是否适合用现有道具展示月相的变化？\",\"criteria\":{\"true\":\"有光源和球体，可用相机改变观察角度。\",\"false\":\"缺少光源、球体或改变视角的方法。\"}}}}"
+      ]
+    },
+    {
+      "id": 9,
+      "type": "StringConcatenate",
+      "title": "合并提纲与演示评分",
+      "pos": [
+        2295,
+        475
+      ],
+      "size": [
+        390,
+        180
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "string_a",
+          "type": "STRING",
+          "link": 7,
+          "widget": {
+            "name": "string_a"
+          }
+        },
+        {
+          "name": "string_b",
+          "type": "STRING",
+          "link": 8,
+          "widget": {
+            "name": "string_b"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "StringConcatenate"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "\n\n实物演示的决策结果：\n"
+      ]
+    },
+    {
+      "id": 10,
+      "type": "QiniuResponses",
+      "title": "生成可拍摄的两镜分镜 · OpenAI",
+      "pos": [
+        2750,
+        475
+      ],
+      "size": [
+        390,
+        355
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 9,
+          "widget": {
+            "name": "prompt"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            10
+          ]
+        },
+        {
+          "name": "response_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "response_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "request_id",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QiniuResponses"
+      },
+      "widgets_values": [
+        "openai/gpt-5.4-nano",
+        "",
+        "",
+        "你是科普片分镜编辑。参考提纲和评分给两镜各写一个不超过20字的拍摄动作，使用固定的手电筒与白球，只让相机绕球移动。两句旁白已由编辑定稿，必须逐字使用：「太阳总是照亮月球的一半。」「月球绕地球公转，我们看到的亮面比例随之变化。」只输出两行，每行格式为「镜头1（或镜头2）｜画面：拍摄动作｜旁白：对应的定稿」。",
+        false,
+        "{\"max_output_tokens\":512,\"reasoning\":{\"effort\":\"low\"}}"
+      ]
+    },
+    {
+      "id": 11,
+      "type": "PreviewAny",
+      "title": "成片分镜 · 画面与旁白",
+      "pos": [
+        3210,
+        475
+      ],
+      "size": [
+        390,
+        235
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 12,
+      "type": "QiniuModels",
+      "title": "列出当前入口的 Claude 模型",
+      "pos": [
+        0,
+        855
+      ],
+      "size": [
+        390,
+        175
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "model_ids",
+          "type": "STRING",
+          "links": [
+            11
+          ]
+        },
+        {
+          "name": "response_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QiniuModels"
+      },
+      "widgets_values": [
+        "/bypass/anthropic/v1/models",
+        "{\"limit\":8}"
+      ]
+    },
+    {
+      "id": 13,
+      "type": "PreviewAny",
+      "title": "可选模型 ID",
+      "pos": [
+        455,
+        855
+      ],
+      "size": [
+        390,
+        240
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 14,
+      "type": "PreviewAny",
+      "title": "抓取到的网页标题",
+      "pos": [
+        935,
+        860
+      ],
+      "size": [
+        390,
+        170
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 15,
+      "type": "PreviewAny",
+      "title": "演示适用性评分",
+      "pos": [
+        2295,
+        845
+      ],
+      "size": [
+        390,
+        235
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      4,
+      1,
+      "STRING"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      3,
+      3,
+      0,
+      5,
+      1,
+      "STRING"
+    ],
+    [
+      4,
+      4,
+      0,
+      6,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      5,
+      0,
+      6,
+      1,
+      "STRING"
+    ],
+    [
+      6,
+      6,
+      0,
+      7,
+      1,
+      "STRING"
+    ],
+    [
+      7,
+      7,
+      0,
+      9,
+      0,
+      "STRING"
+    ],
+    [
+      8,
+      8,
+      0,
+      9,
+      1,
+      "STRING"
+    ],
+    [
+      9,
+      9,
+      0,
+      10,
+      1,
+      "STRING"
+    ],
+    [
+      10,
+      10,
+      0,
+      11,
+      0,
+      "STRING"
+    ],
+    [
+      11,
+      12,
+      0,
+      13,
+      0,
+      "STRING"
+    ],
+    [
+      12,
+      2,
+      1,
+      14,
+      0,
+      "STRING"
+    ],
+    [
+      13,
+      8,
+      0,
+      15,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.4,
+      "offset": [
+        75,
+        120
+      ]
+    }
+  },
+  "version": 0.4
+}
