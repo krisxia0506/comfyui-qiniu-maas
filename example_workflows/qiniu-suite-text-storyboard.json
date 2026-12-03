@@ -1,8 +1,8 @@
 {
   "id": "3f9b7055-5934-518b-a486-9364817a3da0",
-  "revision": 0,
-  "last_node_id": 15,
-  "last_link_id": 13,
+  "revision": 1,
+  "last_node_id": 17,
+  "last_link_id": 15,
   "nodes": [
     {
       "id": 1,
@@ -501,7 +501,8 @@
           "name": "text",
           "type": "STRING",
           "links": [
-            10
+            10,
+            14
           ]
         },
         {
@@ -527,7 +528,7 @@
         "openai/gpt-5.4-nano",
         "",
         "",
-        "你是科普片分镜编辑。参考提纲和评分给两镜各写一个不超过20字的拍摄动作，使用固定的手电筒与白球，只让相机绕球移动。两句旁白已由编辑定稿，必须逐字使用：「太阳总是照亮月球的一半。」「月球绕地球公转，我们看到的亮面比例随之变化。」只输出两行，每行格式为「镜头1（或镜头2）｜画面：拍摄动作｜旁白：对应的定稿」。",
+        "给一条儿童月相科普短片写两镜连续分镜。参考提纲和评分，第一镜交代桌面上固定的手电筒照着白球，第二镜让相机绕静止的白球移动，保持道具和光向一致。两句普通话旁白依次逐字使用：「太阳总是照亮月球的一半。」「月球绕地球公转，我们看到的亮面比例随之变化。」只输出两行，每行写镜头编号、具体画面和对应的旁白，可直接交给视频模型拍摄。",
         false,
         "{\"max_output_tokens\":512,\"reasoning\":{\"effort\":\"low\"}}"
       ]
@@ -535,10 +536,10 @@
     {
       "id": 11,
       "type": "PreviewAny",
-      "title": "成片分镜 · 画面与旁白",
+      "title": "分镜预览 · 画面与旁白",
       "pos": [
-        3210,
-        475
+        2750,
+        910
       ],
       "size": [
         390,
@@ -705,6 +706,103 @@
         "Node name for S&R": "PreviewAny"
       },
       "widgets_values": []
+    },
+    {
+      "id": 16,
+      "type": "QiniuSeedanceTextToVideo",
+      "pos": [
+        3210,
+        420
+      ],
+      "size": [
+        415,
+        470
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 14,
+          "widget": {
+            "name": "prompt"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            15
+          ]
+        },
+        {
+          "name": "task_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "metadata_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "QiniuSeedanceTextToVideo"
+      },
+      "widgets_values": [
+        "bytedance/doubao-seedance-2-0-mini-260615",
+        "",
+        8,
+        "480p",
+        "16:9",
+        "enabled",
+        "{}",
+        5,
+        1800
+      ],
+      "title": "根据分镜生成视频 · Seedance Mini"
+    },
+    {
+      "id": 17,
+      "type": "SaveVideo",
+      "pos": [
+        3680,
+        420
+      ],
+      "size": [
+        430,
+        370
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "video/Qiniu-Moon-Phases",
+        "auto",
+        "auto"
+      ],
+      "title": "成片预览与保存 · MP4"
     }
   ],
   "links": [
@@ -811,16 +909,46 @@
       15,
       0,
       "STRING"
+    ],
+    [
+      14,
+      10,
+      0,
+      16,
+      0,
+      "STRING"
+    ],
+    [
+      15,
+      16,
+      0,
+      17,
+      0,
+      "VIDEO"
     ]
   ],
-  "groups": [],
+  "groups": [
+    {
+      "id": 1,
+      "title": "分镜生成视频",
+      "bounding": [
+        3185,
+        325,
+        955,
+        605
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.4,
+      "scale": 0.68,
       "offset": [
-        75,
-        120
+        -2875,
+        -245
       ]
     }
   },

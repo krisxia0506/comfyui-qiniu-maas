@@ -42,7 +42,7 @@ python -m pip install -r custom_nodes/comfyui-qiniu-maas/requirements.txt
 
 | 工作流 | 七牛节点 | 运行后可查看的结果 |
 | --- | ---: | --- |
-| [月相科普分镜](example_workflows/qiniu-suite-text-storyboard.json) | 8 | 搜索与网页抓取提供资料，Chat、Gemini、Messages、结构化决策和 Responses 生成两镜分镜。旁边可查看模型列表、来源标题与决策评分。 |
+| [月相科普分镜与成片](example_workflows/qiniu-suite-text-storyboard.json) | 9 | 搜索 NASA 资料并生成两镜中文分镜，分镜自动送入 Seedance Mini。运行一次，在「成片预览与保存」查看 8 秒横屏 MP4。 |
 | [商品主图与改色](example_workflows/qiniu-suite-image-product.json) | 3 | OpenAI 生成杯子主图并改色，Gemini 将它放入咖啡馆场景，分别保存三张图。 |
 | [翠鸟插画与封面](example_workflows/qiniu-suite-image-editorial.json) | 3 | FAL 提交任务，结果节点取回插画，Seedream 依据插画重排封面。分别保存两张图。 |
 | [Seedance 三种生成方式](example_workflows/qiniu-suite-video-seedance.json) | 3 | 文字生成视频，从成片提取首尾帧，再做首尾帧和参考图生成，共保存三段视频。 |

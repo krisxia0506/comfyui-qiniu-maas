@@ -148,6 +148,20 @@ def test_suite_covers_the_entire_plugin(registered):
     assert used - CORE.keys() == registered.keys()
 
 
+def test_storyboard_text_drives_the_saved_video(registered):
+    graph = json.loads((FOLDER / "qiniu-suite-text-storyboard.json").read_text())
+    prompt = prompt_from_canvas(graph, registered)
+    save, = [n for n in prompt.values() if n["class_type"] == "SaveVideo"]
+    video_id, video_slot = save["inputs"]["video"]
+    video = prompt[int(video_id)]
+    assert video["class_type"] == "QiniuSeedanceTextToVideo"
+    assert registered[video["class_type"]].RETURN_NAMES[video_slot] == "video"
+    storyboard_id, text_slot = video["inputs"]["prompt"]
+    storyboard = prompt[int(storyboard_id)]
+    assert storyboard["class_type"] == "QiniuResponses"
+    assert registered[storyboard["class_type"]].RETURN_NAMES[text_slot] == "text"
+
+
 @pytest.mark.parametrize("filename", EXAMPLES)
 def test_canvas_workflow_widgets_match_registered_order_and_typed_links(filename, registered):
     graph = json.loads((FOLDER / (filename + ".json")).read_text())
