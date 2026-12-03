@@ -29,7 +29,7 @@ ComfyUI 的 OpenRouter 把文本和图像各归到一个入口；ByteDance Seeda
 
 | 工作流 | 七牛节点数 | 实际输出 |
 | --- | ---: | --- |
-| [月相科普分镜与成片](../example_workflows/qiniu-suite-text-storyboard.json) | 5 | GPT-6.2 Astra 核对资料并编写两镜分镜，Seedance 2.5 标准版按 1080p、8 秒和原生音轨生成 MP4。 |
+| [月相科普分镜与成片](../example_workflows/qiniu-suite-text-storyboard.json) | 5 | GPT-6.2 Astra 核对资料并编写分镜。Seedance 2.5 标准版生成 1920 × 1080 的 MP4，实测 8.06 秒、193 帧，含 AAC 音轨。[画布与成片预览](images/moon-storyboard-video.jpg) |
 | [原生文本协议联调](../example_workflows/qiniu-suite-text-protocols.json) | 8 | 原八节点文本执行图保存在独立模板中。实测返回 NASA 网页标题、结构化评分、模型 ID 和中文分镜。 |
 | [商品主图与改色](../example_workflows/qiniu-suite-image-product.json) | 3 | OpenAI 生成蓝釉杯并改为陶土色，Gemini 将改色后的杯子放入咖啡馆。三张 PNG 均为 1024 × 1024。 |
 | [翠鸟插画与封面](../example_workflows/qiniu-suite-image-editorial.json) | 3 | 通过队列的任务 ID 和结果路由取回 1024 × 1024 的插画，再由 Seedream 输出 2048 × 2048 的封面。 |
