@@ -29,7 +29,7 @@ ComfyUI 的 OpenRouter 把文本和图像各归到一个入口；ByteDance Seeda
 
 | 工作流 | 七牛节点数 | 实际输出 |
 | --- | ---: | --- |
-| [月相科普分镜](../example_workflows/qiniu-suite-text-storyboard.json) | 8 | 实际列出 8 个模型 ID，取得 NASA 原文标题《What Are the Moon’s Phases?》。四个文本协议均返回文本，决策评分为 0.92，最终输出两镜画面和旁白。 |
+| [月相科普分镜与成片](../example_workflows/qiniu-suite-text-storyboard.json) | 9 | NASA 资料和决策结果进入两镜分镜，分镜文本直接驱动 Seedance Mini。保存节点输出 864 × 496 的 H.264 MP4，实测 8.10 秒、193 帧，包含 AAC 音轨。[画布与成片预览](images/moon-storyboard-video.jpg) |
 | [商品主图与改色](../example_workflows/qiniu-suite-image-product.json) | 3 | OpenAI 生成蓝釉杯并改为陶土色，Gemini 将改色后的杯子放入咖啡馆。三张 PNG 均为 1024 × 1024。 |
 | [翠鸟插画与封面](../example_workflows/qiniu-suite-image-editorial.json) | 3 | 通过队列的任务 ID 和结果路由取回 1024 × 1024 的插画，再由 Seedream 输出 2048 × 2048 的封面。 |
 | [Seedance 三种生成方式](../example_workflows/qiniu-suite-video-seedance.json) | 3 | 文生视频的首、尾帧进入后续视频节点，三个分支均保存 H.264 成片。分辨率为 864 × 496，时长为 4.1 秒。 |
