@@ -9,7 +9,7 @@ from urllib.parse import quote, urlsplit
 from urllib3.util import Timeout
 
 from .video_routes import (
-    DASHSCOPE, MAGI, MAGI_MODEL, MINIMAX_MODELS, OPENAI_VIDEO, REMIX, SEEDANCE,
+    DASHSCOPE, MAGI, MINIMAX_MODELS, OPENAI_VIDEO, REMIX, SEEDANCE,
     SEEDANCE_MODELS, VIDEO_FAMILIES, VIDEO_ROUTES, WAN_TASKS,
 )
 
@@ -103,18 +103,6 @@ def seedance_request(model, mode, prompt, options, *, duration=0, resolution="",
             raise ValueError("Choose default, enabled, or disabled for generate_audio.")
         body["generate_audio"] = generate_audio == "enabled"
     return SEEDANCE, _apply_options(body, options)
-
-
-def magi_text_request(model, prompt, duration, aspect_ratio, generate_audio, options):
-    if model != MAGI_MODEL or not prompt.strip():
-        raise ValueError("MAGI-2 text to video requires its model ID and a nonempty prompt.")
-    if not 4 <= duration <= 30:
-        raise ValueError("MAGI-2 supports 4–30 seconds.")
-    return _apply_options({
-        "model": model, "content": [{"type": "text", "text": prompt}],
-        "resolution": "1080p", "ratio": aspect_ratio, "duration": duration,
-        "generate_audio": generate_audio,
-    }, options)
 
 
 def _public_http_url(value):

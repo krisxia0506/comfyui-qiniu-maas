@@ -12,7 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "example_workflows"
 EXAMPLES = {
-    "qiniu-text-chat": ("QiniuChat", "stepfun/step-5"),
+    "qiniu-text-chat": ("QiniuChat", "openai/gpt-6.2-astra"),
     "qiniu-image-generate-and-edit": ("QiniuTextToImage", "openai/gpt-image-2"),
     "qiniu-seedance-mini-text-to-video": ("QiniuSeedanceTextToVideo", "bytedance/doubao-seedance-2-0-mini-260615"),
     "qiniu-minimax-h3-text-to-video": ("QiniuMiniMaxTextToVideo", "minimax/h3"),
@@ -154,14 +154,21 @@ def test_storyboard_text_drives_the_saved_video(registered):
     save, = [n for n in prompt.values() if n["class_type"] == "SaveVideo"]
     video_id, video_slot = save["inputs"]["video"]
     video = prompt[int(video_id)]
-    assert video["class_type"] == "QiniuMagiTextToVideo"
-    assert video["inputs"]["model"] == "sandai/magi-2" and video["inputs"]["generate_audio"]
+    assert video["class_type"] == "QiniuSeedanceTextToVideo"
+    assert video["inputs"]["model"] == "bytedance/doubao-seedance-2-5-260628"
+    assert video["inputs"]["resolution"] == "1080p" and video["inputs"]["generate_audio"] == "enabled"
     assert registered[video["class_type"]].RETURN_NAMES[video_slot] == "video"
     storyboard_id, text_slot = video["inputs"]["prompt"]
     storyboard = prompt[int(storyboard_id)]
     assert storyboard["class_type"] == "QiniuResponses"
     assert storyboard["inputs"]["model"] == "openai/gpt-6.2-astra"
     assert registered[storyboard["class_type"]].RETURN_NAMES[text_slot] == "text"
+    text_nodes = [n for n in prompt.values() if n["class_type"] in ("QiniuChat", "QiniuResponses")]
+    assert len(text_nodes) == 2
+    assert all(n["inputs"]["model"] == "openai/gpt-6.2-astra" for n in text_nodes)
+    assert {n["class_type"] for n in prompt.values() if n["class_type"].startswith("Qiniu")} == {
+        "QiniuWebSearch", "QiniuWebFetch", "QiniuChat", "QiniuResponses", "QiniuSeedanceTextToVideo",
+    }
 
 
 @pytest.mark.parametrize("filename", EXAMPLES)

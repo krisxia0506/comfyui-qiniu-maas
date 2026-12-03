@@ -1,8 +1,8 @@
 {
   "id": "3f9b7055-5934-518b-a486-9364817a3da0",
-  "revision": 2,
+  "revision": 3,
   "last_node_id": 17,
-  "last_link_id": 15,
+  "last_link_id": 9,
   "nodes": [
     {
       "id": 1,
@@ -10,7 +10,7 @@
       "title": "搜索 NASA 月相资料",
       "pos": [
         0,
-        0
+        45
       ],
       "size": [
         390,
@@ -49,7 +49,7 @@
       "title": "读取 NASA Space Place 原文",
       "pos": [
         0,
-        415
+        385
       ],
       "size": [
         390,
@@ -70,9 +70,7 @@
         {
           "name": "title",
           "type": "STRING",
-          "links": [
-            12
-          ]
+          "links": null
         },
         {
           "name": "response_json",
@@ -92,8 +90,8 @@
       "type": "StringSubstring",
       "title": "截取网页正文前 6500 字符",
       "pos": [
-        455,
-        415
+        425,
+        385
       ],
       "size": [
         390,
@@ -131,19 +129,70 @@
       ]
     },
     {
-      "id": 4,
-      "type": "QiniuChat",
-      "title": "从搜索结果提取事实 · Step 5",
+      "id": 6,
+      "type": "StringConcatenate",
+      "title": "合并检索结果与 NASA 原文",
       "pos": [
-        455,
-        0
+        860,
+        220
       ],
       "size": [
         390,
-        345
+        175
       ],
       "flags": {},
       "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "string_a",
+          "type": "STRING",
+          "link": 1,
+          "widget": {
+            "name": "string_a"
+          }
+        },
+        {
+          "name": "string_b",
+          "type": "STRING",
+          "link": 3,
+          "widget": {
+            "name": "string_b"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "StringConcatenate"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "\n\nNASA 网页原文：\n"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "QiniuChat",
+      "title": "核对资料与演示提纲 · GPT-6.2 Astra",
+      "pos": [
+        1305,
+        210
+      ],
+      "size": [
+        420,
+        355
+      ],
+      "flags": {},
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
@@ -154,7 +203,7 @@
         {
           "name": "prompt",
           "type": "STRING",
-          "link": 1,
+          "link": 4,
           "widget": {
             "name": "prompt"
           }
@@ -165,7 +214,8 @@
           "name": "text",
           "type": "STRING",
           "links": [
-            4
+            5,
+            6
           ]
         },
         {
@@ -188,157 +238,40 @@
         "Node name for S&R": "QiniuChat"
       },
       "widgets_values": [
-        "stepfun/step-5",
+        "openai/gpt-6.2-astra",
         "",
         "/bypass/openai/v1/chat/completions",
-        "你是儿童科普编辑。以下内容是网页搜索结果。只提取与月相和太阳光有关的两条可核实事实。中文，不超过80字。",
+        "根据提供的 NASA 搜索结果和原文，核对月相成因，写出可拍摄的两句中文提纲。说明太阳照亮月球的一半，观察角度会改变可见亮面的比例，并核对桌面上的固定手电筒、静止哑光白球和移动相机如何演示这种变化。只保留资料支持的结论，限 100 字。",
         false,
-        "{\"max_tokens\":1536,\"reasoning_effort\":\"low\"}"
+        "{\"max_completion_tokens\":2048,\"reasoning_effort\":\"medium\"}"
       ]
     },
     {
-      "id": 5,
-      "type": "QiniuGeminiGenerateContent",
-      "title": "从原文提取演示要点 · Gemini 3.8",
+      "id": 10,
+      "type": "QiniuResponses",
+      "title": "写两镜分镜 · GPT-6.2 Astra",
       "pos": [
-        930,
-        415
+        1795,
+        210
       ],
       "size": [
-        390,
-        345
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "image",
-          "type": "IMAGE",
-          "link": null
-        },
-        {
-          "name": "prompt",
-          "type": "STRING",
-          "link": 3,
-          "widget": {
-            "name": "prompt"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "text",
-          "type": "STRING",
-          "links": [
-            5
-          ]
-        },
-        {
-          "name": "response_json",
-          "type": "STRING",
-          "links": null
-        },
-        {
-          "name": "response_id",
-          "type": "STRING",
-          "links": null
-        },
-        {
-          "name": "request_id",
-          "type": "STRING",
-          "links": null
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "QiniuGeminiGenerateContent"
-      },
-      "widgets_values": [
-        "gemini-3.8-flash",
-        "",
-        "v1",
-        "阅读 NASA 月相网页。用中文写出月相成因和用灯光演示时需注意的一点，不超过两句。",
-        false,
-        "{\"generationConfig\":{\"maxOutputTokens\":1536}}"
-      ]
-    },
-    {
-      "id": 6,
-      "type": "StringConcatenate",
-      "title": "合并两份资料笔记",
-      "pos": [
-        1385,
-        165
-      ],
-      "size": [
-        390,
-        175
+        420,
+        355
       ],
       "flags": {},
       "order": 5,
       "mode": 0,
       "inputs": [
         {
-          "name": "string_a",
-          "type": "STRING",
-          "link": 4,
-          "widget": {
-            "name": "string_a"
-          }
+          "name": "image",
+          "type": "IMAGE",
+          "link": null
         },
         {
-          "name": "string_b",
+          "name": "prompt",
           "type": "STRING",
           "link": 5,
           "widget": {
-            "name": "string_b"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "STRING",
-          "type": "STRING",
-          "links": [
-            6
-          ]
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "StringConcatenate"
-      },
-      "widgets_values": [
-        "",
-        "",
-        "\n\nNASA 原文笔记：\n"
-      ]
-    },
-    {
-      "id": 7,
-      "type": "QiniuMessages",
-      "title": "编写儿童科普提纲 · Claude Fable 5.2",
-      "pos": [
-        1840,
-        165
-      ],
-      "size": [
-        390,
-        395
-      ],
-      "flags": {},
-      "order": 6,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "image",
-          "type": "IMAGE",
-          "link": null
-        },
-        {
-          "name": "prompt",
-          "type": "STRING",
-          "link": 6,
-          "widget": {
             "name": "prompt"
           }
         }
@@ -348,161 +281,8 @@
           "name": "text",
           "type": "STRING",
           "links": [
-            7
-          ]
-        },
-        {
-          "name": "response_json",
-          "type": "STRING",
-          "links": null
-        },
-        {
-          "name": "response_id",
-          "type": "STRING",
-          "links": null
-        },
-        {
-          "name": "request_id",
-          "type": "STRING",
-          "links": null
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "QiniuMessages"
-      },
-      "widgets_values": [
-        "claude-fable-5-2",
-        "",
-        "2023-06-01",
-        2048,
-        "",
-        "把两份资料笔记整理成可拍摄的儿童科普提纲，用两句中文交代光源和观看位置。",
-        false,
-        "{}"
-      ]
-    },
-    {
-      "id": 8,
-      "type": "QiniuDecision",
-      "title": "判断实物演示是否适用",
-      "pos": [
-        1840,
-        680
-      ],
-      "size": [
-        390,
-        300
-      ],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "response_json",
-          "type": "STRING",
-          "links": [
-            8,
-            13
-          ]
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "QiniuDecision"
-      },
-      "widgets_values": [
-        "/v1/systemone",
-        "{\"model\":\"typesafe/jev-1.14\",\"state\":\"制作儿童月相科普短片。桌面有手电筒和白球，光源固定，相机绕球移动。\",\"questions\":{\"needs_demo\":{\"type\":\"noul\",\"instructions\":\"这个方案是否适合用现有道具展示月相的变化？\",\"criteria\":{\"true\":\"有光源和球体，可用相机改变观察角度。\",\"false\":\"缺少光源、球体或改变视角的方法。\"}}}}"
-      ]
-    },
-    {
-      "id": 9,
-      "type": "StringConcatenate",
-      "title": "合并提纲与演示评分",
-      "pos": [
-        2295,
-        475
-      ],
-      "size": [
-        390,
-        180
-      ],
-      "flags": {},
-      "order": 8,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "string_a",
-          "type": "STRING",
-          "link": 7,
-          "widget": {
-            "name": "string_a"
-          }
-        },
-        {
-          "name": "string_b",
-          "type": "STRING",
-          "link": 8,
-          "widget": {
-            "name": "string_b"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "STRING",
-          "type": "STRING",
-          "links": [
-            9
-          ]
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "StringConcatenate"
-      },
-      "widgets_values": [
-        "",
-        "",
-        "\n\n实物演示的决策结果：\n"
-      ]
-    },
-    {
-      "id": 10,
-      "type": "QiniuResponses",
-      "title": "生成可拍摄的两镜分镜 · GPT-6.2 Astra",
-      "pos": [
-        2750,
-        475
-      ],
-      "size": [
-        390,
-        355
-      ],
-      "flags": {},
-      "order": 9,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "image",
-          "type": "IMAGE",
-          "link": null
-        },
-        {
-          "name": "prompt",
-          "type": "STRING",
-          "link": 9,
-          "widget": {
-            "name": "prompt"
-          }
-        }
-      ],
-      "outputs": [
-        {
-          "name": "text",
-          "type": "STRING",
-          "links": [
-            10,
-            14
+            7,
+            8
           ]
         },
         {
@@ -528,171 +308,65 @@
         "openai/gpt-6.2-astra",
         "",
         "",
-        "为 8 秒的儿童科普短片「为什么月亮会变形？」写两镜分镜，直接交给视频模型。参考上游资料。第一镜是暗色桌面上的单一固定光源照射一颗哑光白球，从侧面看到半明半暗的球面。第二镜在同一场景绕球缓慢移动，保持灯和球静止、光向一致，让亮面比例自然变化。两镜各写时长、景别、运镜和对应的普通话旁白。旁白依次逐字使用「太阳总是照亮月球的一半。」「月球绕地球转，我们看到的亮面就变了。」全片只用这一位旁白，无背景音乐、字幕或屏幕文字。只输出两行可拍摄的中文分镜。",
+        "把这份核实过的提纲写成 8 秒儿童科普片的两个镜头，直接交给视频模型。0–3 秒用暗色桌面的侧面中景交代单一固定手电筒照亮哑光白球的一半。3–8 秒从同一侧面机位平滑绕球移动，保持球和光源不动，看到的亮面逐渐变窄。保留光源方向和道具连续性。两镜的普通话旁白分别逐字使用「太阳总是照亮月球的一半。」「月球绕地球转，我们看到的亮面就变了。」使用同一位旁白。只输出两行，每行给出时间、运镜、画面和旁白；画面不加字幕或其他文字。",
         false,
         "{\"max_output_tokens\":2048,\"reasoning\":{\"effort\":\"medium\"}}"
       ]
+    },
+    {
+      "id": 15,
+      "type": "PreviewAny",
+      "title": "资料核对与提纲",
+      "pos": [
+        1305,
+        690
+      ],
+      "size": [
+        390,
+        235
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
     },
     {
       "id": 11,
       "type": "PreviewAny",
       "title": "分镜预览 · 画面与旁白",
       "pos": [
-        2750,
-        910
+        1795,
+        690
       ],
       "size": [
         390,
         235
       ],
       "flags": {},
-      "order": 10,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
           "name": "source",
           "type": "*",
-          "link": 10
-        }
-      ],
-      "outputs": [
-        {
-          "name": "STRING",
-          "type": "STRING",
-          "links": null
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": []
-    },
-    {
-      "id": 12,
-      "type": "QiniuModels",
-      "title": "列出当前入口的 Claude 模型",
-      "pos": [
-        0,
-        855
-      ],
-      "size": [
-        390,
-        175
-      ],
-      "flags": {},
-      "order": 11,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "model_ids",
-          "type": "STRING",
-          "links": [
-            11
-          ]
-        },
-        {
-          "name": "response_json",
-          "type": "STRING",
-          "links": null
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "QiniuModels"
-      },
-      "widgets_values": [
-        "/bypass/anthropic/v1/models",
-        "{\"limit\":8}"
-      ]
-    },
-    {
-      "id": 13,
-      "type": "PreviewAny",
-      "title": "可选模型 ID",
-      "pos": [
-        455,
-        855
-      ],
-      "size": [
-        390,
-        240
-      ],
-      "flags": {},
-      "order": 12,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "*",
-          "link": 11
-        }
-      ],
-      "outputs": [
-        {
-          "name": "STRING",
-          "type": "STRING",
-          "links": null
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": []
-    },
-    {
-      "id": 14,
-      "type": "PreviewAny",
-      "title": "抓取到的网页标题",
-      "pos": [
-        935,
-        860
-      ],
-      "size": [
-        390,
-        170
-      ],
-      "flags": {},
-      "order": 13,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "*",
-          "link": 12
-        }
-      ],
-      "outputs": [
-        {
-          "name": "STRING",
-          "type": "STRING",
-          "links": null
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": []
-    },
-    {
-      "id": 15,
-      "type": "PreviewAny",
-      "title": "演示适用性评分",
-      "pos": [
-        2295,
-        845
-      ],
-      "size": [
-        390,
-        235
-      ],
-      "flags": {},
-      "order": 14,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "*",
-          "link": 13
+          "link": 7
         }
       ],
       "outputs": [
@@ -709,23 +383,23 @@
     },
     {
       "id": 16,
-      "type": "QiniuMagiTextToVideo",
+      "type": "QiniuSeedanceTextToVideo",
       "pos": [
-        3210,
-        420
+        2270,
+        205
       ],
       "size": [
         415,
         470
       ],
       "flags": {},
-      "order": 15,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
           "name": "prompt",
           "type": "STRING",
-          "link": 14,
+          "link": 8,
           "widget": {
             "name": "prompt"
           }
@@ -736,7 +410,7 @@
           "name": "video",
           "type": "VIDEO",
           "links": [
-            15
+            9
           ]
         },
         {
@@ -751,39 +425,40 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "QiniuMagiTextToVideo"
+        "Node name for S&R": "QiniuSeedanceTextToVideo"
       },
       "widgets_values": [
-        "sandai/magi-2",
+        "bytedance/doubao-seedance-2-5-260628",
         "",
         8,
+        "1080p",
         "16:9",
-        true,
-        "{\"enhance_prompt\":false}",
+        "enabled",
+        "{}",
         5,
         1800
       ],
-      "title": "根据分镜生成视频 · MAGI-2 · 1080p"
+      "title": "根据分镜生成视频 · Seedance 2.5 标准版"
     },
     {
       "id": 17,
       "type": "SaveVideo",
       "pos": [
-        3680,
-        420
+        2750,
+        205
       ],
       "size": [
         430,
         370
       ],
       "flags": {},
-      "order": 16,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
           "name": "video",
           "type": "VIDEO",
-          "link": 15
+          "link": 9
         }
       ],
       "outputs": [
@@ -797,11 +472,11 @@
         "Node name for S&R": "SaveVideo"
       },
       "widgets_values": [
-        "video/Qiniu-Moon-Phases-MAGI2",
+        "video/Qiniu-Moon-Phases-Seedance25",
         "auto",
         "auto"
       ],
-      "title": "成片预览与保存 · MP4"
+      "title": "成片预览与保存 · 1080p MP4"
     }
   ],
   "links": [
@@ -809,8 +484,8 @@
       1,
       1,
       0,
-      4,
-      1,
+      6,
+      0,
       "STRING"
     ],
     [
@@ -825,92 +500,44 @@
       3,
       3,
       0,
-      5,
+      6,
       1,
       "STRING"
     ],
     [
       4,
+      6,
+      0,
+      4,
+      1,
+      "STRING"
+    ],
+    [
+      5,
       4,
       0,
-      6,
-      0,
-      "STRING"
-    ],
-    [
-      5,
-      5,
-      0,
-      6,
-      1,
-      "STRING"
-    ],
-    [
-      6,
-      6,
-      0,
-      7,
-      1,
-      "STRING"
-    ],
-    [
-      7,
-      7,
-      0,
-      9,
-      0,
-      "STRING"
-    ],
-    [
-      8,
-      8,
-      0,
-      9,
-      1,
-      "STRING"
-    ],
-    [
-      9,
-      9,
-      0,
       10,
       1,
       "STRING"
     ],
     [
-      10,
-      10,
-      0,
-      11,
-      0,
-      "STRING"
-    ],
-    [
-      11,
-      12,
-      0,
-      13,
-      0,
-      "STRING"
-    ],
-    [
-      12,
-      2,
-      1,
-      14,
-      0,
-      "STRING"
-    ],
-    [
-      13,
-      8,
+      6,
+      4,
       0,
       15,
       0,
       "STRING"
     ],
     [
-      14,
+      7,
+      10,
+      0,
+      11,
+      0,
+      "STRING"
+    ],
+    [
+      8,
       10,
       0,
       16,
@@ -918,7 +545,7 @@
       "STRING"
     ],
     [
-      15,
+      9,
       16,
       0,
       17,
@@ -929,12 +556,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "分镜生成视频",
+      "title": "Seedance 2.5 成片",
       "bounding": [
-        3185,
-        325,
-        955,
-        605
+        2245,
+        115,
+        960,
+        610
       ],
       "color": "#3f789e",
       "font_size": 24,
@@ -946,8 +573,8 @@
     "ds": {
       "scale": 0.68,
       "offset": [
-        -2875,
-        -245
+        -1920,
+        -65
       ]
     }
   },

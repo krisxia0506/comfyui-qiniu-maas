@@ -71,7 +71,7 @@ class _TextNode:
 
 
 class QiniuChat(_TextNode):
-    DEFAULT_MODEL = "stepfun/step-5"
+    DEFAULT_MODEL = "openai/gpt-6.2-astra"
 
     @classmethod
     def protocol_inputs(cls):

@@ -53,7 +53,7 @@
         "Node name for S&R": "QiniuChat"
       },
       "widgets_values": [
-        "stepfun/step-5",
+        "openai/gpt-6.2-astra",
         "为一条四秒钟的短片写一句分镜描述。画面是一艘纸船经过拱桥，请写出镜头运动，用中文回答。",
         "/bypass/openai/v1/chat/completions",
         "",

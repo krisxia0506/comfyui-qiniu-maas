@@ -2,7 +2,7 @@
 
 在 ComfyUI 的 `Qiniu Cloud/Text` 分类添加节点，在 `model` 中填写七牛 MaaS 模型 ID，输入提示词后将 `text` 连接到文本显示或下游节点。要让模型读图，把 **Load Image** 的 `IMAGE` 输出连接到可选的 `image` 端口。整批图片会按原顺序进入同一轮对话。模型支持的输入类型和协议可在模型广场查询。[七牛 MaaS 模型广场](https://modelink.ai/models)
 
-打开 `qiniu-text-chat.json` 示例可用 `stepfun/step-5` 运行第一轮 Bypass Chat。月相工作流使用同一组节点默认型号。Claude Messages 调用 `claude-fable-5-2`，OpenAI Responses 调用 `openai/gpt-6.2-astra`，Gemini Generate Content 调用 `gemini-3.8-flash`。
+Chat Completions 和 OpenAI Responses 默认使用 `openai/gpt-6.2-astra`。月相短片用 Chat 核实 NASA 资料并编写提纲，再用 Responses 完成分镜。需要检查供应商原生接口时，打开多协议文本联调模板。[月相分镜](../example_workflows/qiniu-suite-text-storyboard.json) · [原生协议联调](../example_workflows/qiniu-suite-text-protocols.json)
 
 | 工作流节点 ID | 适用工作流 | 调用入口 |
 | --- | --- | --- |

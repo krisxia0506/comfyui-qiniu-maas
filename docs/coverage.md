@@ -13,7 +13,6 @@
 | Seedream、Gemini Image | `/volcengine/v3/images/generations`、Vertex Generate Content、OpenAI Chat Bypass | 模型原生图像配置；可从 ComfyUI 图片张量构造请求。 |
 | FAL Image Submit、Image Task Result | 图像 OpenAPI 的 23 条 FAL 提交路径及对应状态/结果路由；兼容旧图像任务查询 | 提交返回任务 ID 和查询路径，结果节点可在后续工作流恢复并取得图像。 |
 | Seedance、MiniMax | `/v3/contents/generations/tasks`、`/queue/minimax/{h3,h3-max}/…` | 按文生视频、首尾帧、参考素材拆分。Seedance 接受本地 `IMAGE`；MiniMax 的素材通过公网地址传入。输出原生 `VIDEO`。 |
-| MAGI-2 文生视频 | `/api/v3/contents/generations/tasks` | 接收上游分镜文本，按原生火山格式提交并查询同一任务，输出 1080p 视频、任务 ID 和元数据。 |
 | Video Submit、Task Status、Result | 通用视频、Seedance/Dreamina、MiniMax、Veo、Vidu、Kling、Wan、Magi、Berry | 原生提交节点按路由传请求，包含公开视频规范展开后的 147 个 POST 入口。各家族的状态查询、结果封装和错误分别解析；保留任务 ID 供恢复。 |
 | Web Search、Web Fetch | `/v1/tools/search`、`/v1/search/web`、`/v1/tools/fetch` | 查询返回搜索结果，抓取返回正文和标题，可接到下游文本节点。 |
 | 模型发现 | `/v1/models`、`/v2/market/models` 及 OpenAI/Anthropic Bypass 模型列表 | 返回 ID 与完整原始响应；分页和筛选使用所选路由支持的查询参数。 |
@@ -26,11 +25,12 @@ ComfyUI 的 OpenRouter 把文本和图像各归到一个入口；ByteDance Seeda
 
 ## 工作流实测
 
-2026-12-03 在 Linux、ComfyUI 0.47.0、Python 3.12 和 CPU 模式下，使用海外接入点 `https://api.modelink.ai` 运行以下六个模板。ComfyUI 前端将画布编译为执行图，服务端队列调用真实 MaaS。执行记录覆盖 23 个七牛节点。图像均已取回并解码，视频均已读取到最后一帧。
+验证环境为 Linux、ComfyUI 0.47.0 和 Python 3.12，使用 CPU 模式和海外接入点 `https://api.modelink.ai`。ComfyUI 前端将画布编译为执行图，服务端队列调用真实 MaaS。图像已取回解码，视频已读取到最后一帧。
 
 | 工作流 | 七牛节点数 | 实际输出 |
 | --- | ---: | --- |
-| [月相科普分镜与成片](../example_workflows/qiniu-suite-text-storyboard.json) | 9 | NASA 资料和决策结果进入两镜分镜，分镜文本直接驱动 Seedance Mini。保存节点输出 864 × 496 的 H.264 MP4，实测 8.10 秒、193 帧，包含 AAC 音轨。[画布与成片预览](images/moon-storyboard-video.jpg) |
+| [月相科普分镜与成片](../example_workflows/qiniu-suite-text-storyboard.json) | 5 | GPT-6.2 Astra 核对资料并编写两镜分镜，Seedance 2.5 标准版按 1080p、8 秒和原生音轨生成 MP4。 |
+| [原生文本协议联调](../example_workflows/qiniu-suite-text-protocols.json) | 8 | 原八节点文本执行图保存在独立模板中。实测返回 NASA 网页标题、结构化评分、模型 ID 和中文分镜。 |
 | [商品主图与改色](../example_workflows/qiniu-suite-image-product.json) | 3 | OpenAI 生成蓝釉杯并改为陶土色，Gemini 将改色后的杯子放入咖啡馆。三张 PNG 均为 1024 × 1024。 |
 | [翠鸟插画与封面](../example_workflows/qiniu-suite-image-editorial.json) | 3 | 通过队列的任务 ID 和结果路由取回 1024 × 1024 的插画，再由 Seedream 输出 2048 × 2048 的封面。 |
 | [Seedance 三种生成方式](../example_workflows/qiniu-suite-video-seedance.json) | 3 | 文生视频的首、尾帧进入后续视频节点，三个分支均保存 H.264 成片。分辨率为 864 × 496，时长为 4.1 秒。 |

@@ -31,7 +31,7 @@ def replies(*values):
 
 
 def test_family_node_contract():
-    assert len(nodes.NODE_CLASS_MAPPINGS) == 10
+    assert len(nodes.NODE_CLASS_MAPPINGS) == 9
     assert nodes.NODE_CLASS_MAPPINGS.keys() == nodes.NODE_DISPLAY_NAME_MAPPINGS.keys()
     for cls in nodes.NODE_CLASS_MAPPINGS.values():
         assert cls.CATEGORY == "Qiniu Cloud/Video"
@@ -42,23 +42,6 @@ def test_family_node_contract():
     assert tuple(mini["required"]["model"][0]) == MINIMAX_MODELS
     assert "first_frame" in ark["optional"] and "first_frame" not in mini["optional"]
     assert "first_frame_url" in mini["optional"] and "aspect_ratio" not in mini["optional"]
-
-
-def test_magi_storyboard_is_one_text_block_in_the_native_task(monkeypatch):
-    client = replies({"id": "qvideo-moon"})
-    monkeypatch.setattr(nodes.QiniuClient, "from_env", lambda: client)
-    load = Mock(return_value=("video", "qvideo-moon", "{}"))
-    monkeypatch.setattr(nodes, "_wait_and_load", load)
-    script = '镜头一：“照亮一半。”\n镜头二：相机绕球移动。'
-    output = nodes.QiniuMagiTextToVideo().generate(
-        "sandai/magi-2", script, 8, "16:9", True, '{"enhance_prompt":false}', 7, 900)
-    assert output == load.return_value
-    client.request.assert_called_once_with("POST", MAGI, json={
-        "model": "sandai/magi-2", "content": [{"type": "text", "text": script}],
-        "ratio": "16:9", "resolution": "1080p", "duration": 8, "generate_audio": True,
-        "enhance_prompt": False,
-    }, headers={}, params=None)
-    load.assert_called_once_with(client, "qvideo-moon", MAGI, 7, 900)
 
 
 def test_seedance_frame_roles_and_full_native_fields():

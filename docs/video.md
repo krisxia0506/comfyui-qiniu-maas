@@ -1,8 +1,6 @@
 # 在 ComfyUI 中使用七牛云生视频
 
-在节点搜索框输入 `Qiniu MAGI-2`、`Qiniu Seedance` 或 `Qiniu MiniMax`，将节点的 `video` 接到 ComfyUI 自带的 **Save Video**。保存时可以保留生成视频的音轨。模型调用使用运行 ComfyUI 服务的环境变量 `QINIU_API_KEY`。
-
-**Qiniu MAGI-2 Text to Video** 接受上游节点传入的分镜文本，使用 `sandai/magi-2` 生成 4–30 秒、1080p 的视频。在节点中勾选「生成声音」可生成对白和环境声。默认画幅为 16:9。[七牛 MAGI-2 接口](https://docs.modelink.ai/api/video-magi-2)
+在节点搜索框输入 `Qiniu Seedance` 或 `Qiniu MiniMax`，选择生成方式。将节点的 `video` 接到 ComfyUI 自带的 **Save Video**。返回值是 ComfyUI 原生 `VIDEO`，保存时可以保留生成视频的音轨。模型调用使用运行 ComfyUI 服务的环境变量 `QINIU_API_KEY`。
 
 | 工作流 | Seedance 节点 | MiniMax 节点 |
 | --- | --- | --- |
@@ -24,6 +22,8 @@
 | Doubao / Dreamina Seedance 2.5 Flash | 480p、720p | 4–30 秒或智能时长 |
 | MiniMax H3 | 768P、2K | 4–15 秒 |
 | MiniMax H3 Max | 480P、768P | 5–15 秒 |
+
+新建 Seedance 节点时默认选中标准版 `bytedance/doubao-seedance-2-5-260628`。月相示例使用 1080p、16:9 和原生音轨。[七牛 Seedance 接口](https://docs.modelink.ai/api/video-doubao-seedance-20)
 
 `duration=0` 表示省略时长，Seedance 的 `-1` 表示请求智能时长。MiniMax H3 Max 可以通过 `prompt_expansion_mode` 选择 `disabled`、`balanced` 或 `quality`。客户端按模型家族保留参数名和分辨率大小写，最终可用模型取决于账户访问权限。[Seedance API](https://docs.modelink.ai/api/video-doubao-seedance-20) · [MiniMax H3 API](https://docs.modelink.ai/api/video-fal-minimax-h3) · [MiniMax H3 Max API](https://docs.modelink.ai/api/video-fal-minimax-h3-max)
 
